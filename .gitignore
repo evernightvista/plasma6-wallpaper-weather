@@ -1,0 +1,9 @@
+bin/
+obj/
+dist/
+shots/
+.omc/
+*.wixpdb
+node_modules/
+tools/readme/.frames/
+package-lock.json

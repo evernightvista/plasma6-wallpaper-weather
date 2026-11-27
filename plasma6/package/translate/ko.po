@@ -1,0 +1,230 @@
+# Korean translation for the Weather Wallpaper Plasma 6 plugin.
+# Copyright (C) 2026 WeatherWallpaper contributors
+# This file is distributed under the same license as the package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: plasma6-wallpaper-weather 0.2.0\n"
+"Report-Msgid-Bugs-To: https://github.com/kegechen/WeatherWallpaper/issues\n"
+"POT-Creation-Date: 2026-11-26 00:00+0000\n"
+"PO-Revision-Date: 2026-11-26 00:00+0000\n"
+"Last-Translator: WeatherWallpaper contributors\n"
+"Language-Team: Korean <kde-kr@kde.org>\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Changes take effect after you click Apply. If both city and coordinates are empty, the location is detected by IP; weather data comes from Open-Meteo."
+msgstr "변경 사항은 “적용”을 클릭한 후 반영됩니다. 도시와 좌표를 모두 비워 두면 IP로 위치를 찾습니다. 날씨 데이터는 Open-Meteo에서 가져옵니다."
+
+msgid "Location"
+msgstr "위치"
+
+msgid "City"
+msgstr "도시"
+
+msgid "e.g. Beijing; leave empty to locate by IP"
+msgstr "예: 베이징, 비워 두면 IP로 위치 확인"
+
+msgid "Coordinates"
+msgstr "좌표"
+
+msgid "Latitude, e.g. 39.90"
+msgstr "위도, 예: 39.90"
+
+msgid "Longitude, e.g. 116.40"
+msgstr "경도, 예: 116.40"
+
+msgid "Appearance"
+msgstr "화면"
+
+msgid "Backdrop"
+msgstr "배경 이미지"
+
+msgid "Image path or URL; leave empty for none"
+msgstr "이미지 경로 또는 URL, 비워 두면 사용 안 함"
+
+msgid "Choose…"
+msgstr "선택…"
+
+msgid "Clear"
+msgstr "지우기"
+
+msgid "Minimal mode: show only the backdrop and the card, and play a short animation when the weather changes (pick a backdrop first)"
+msgstr "최소 모드: 평소에는 배경 이미지와 카드만 표시하고, 날씨가 바뀔 때 짧은 애니메이션을 재생합니다 (먼저 배경 이미지를 선택하세요)"
+
+msgid "Sky opacity"
+msgstr "하늘 불투명도"
+
+msgid "Cloud opacity"
+msgstr "구름 불투명도"
+
+msgid "Bottom panel height"
+msgstr "하단 패널 높이"
+
+msgid "Card"
+msgstr "카드"
+
+msgid "Show weather card"
+msgstr "날씨 카드 표시"
+
+msgid "Show items"
+msgstr "표시할 항목"
+
+msgid "Hide items"
+msgstr "숨길 항목"
+
+msgid "Removed from the shown items, e.g. hours"
+msgstr "표시할 항목에서 제외합니다. 예: hours"
+
+msgid "Card position"
+msgstr "카드 위치"
+
+msgid "Top left"
+msgstr "왼쪽 위"
+
+msgid "Top center"
+msgstr "위쪽 가운데"
+
+msgid "Top right"
+msgstr "오른쪽 위"
+
+msgid "Bottom left"
+msgstr "왼쪽 아래"
+
+msgid "Bottom center"
+msgstr "아래쪽 가운데"
+
+msgid "Bottom right"
+msgstr "오른쪽 아래"
+
+msgid "Card margins"
+msgstr "카드 여백"
+
+msgid "X / Y pixels"
+msgstr "X / Y 픽셀"
+
+msgid "Other"
+msgstr "기타"
+
+msgid "Festive decorations and Easter eggs (lanterns, fireworks, snowman, meteors…)"
+msgstr "축제 장식과 이스터 에그 (등불, 불꽃놀이, 눈사람, 유성…)"
+
+msgid "Frame rate"
+msgstr "프레임 속도"
+
+msgid "Refresh interval (minutes)"
+msgstr "새로 고침 간격(분)"
+
+msgid "Playback duration (seconds)"
+msgstr "재생 시간(초)"
+
+msgid "Effect preview"
+msgstr "효과 미리 보기"
+
+msgid "Live weather"
+msgstr "실시간 날씨"
+
+msgid "Clear sky"
+msgstr "맑음"
+
+msgid "Sunrise"
+msgstr "일출"
+
+msgid "Sunset"
+msgstr "일몰"
+
+msgid "Night"
+msgstr "밤"
+
+msgid "Partly cloudy"
+msgstr "부분적으로 흐림"
+
+msgid "Overcast"
+msgstr "흐림"
+
+msgid "Fog"
+msgstr "안개"
+
+msgid "Drizzle"
+msgstr "이슬비"
+
+msgid "Rain"
+msgstr "비"
+
+msgid "Heavy rain"
+msgstr "폭우"
+
+msgid "Thunderstorm"
+msgstr "뇌우"
+
+msgid "Snow"
+msgstr "눈"
+
+msgid "Rainbow"
+msgstr "무지개"
+
+msgid "Clear sky (fast-forward a day)"
+msgstr "맑음 (하루 빨리 감기)"
+
+msgid "Spring Festival"
+msgstr "춘절"
+
+msgid "Lantern Festival"
+msgstr "정월 대보름"
+
+msgid "Dragon Boat Festival"
+msgstr "단오절"
+
+msgid "Mid-Autumn Festival"
+msgstr "추석"
+
+msgid "National Day"
+msgstr "국경절"
+
+msgid "New Year's Eve"
+msgstr "섣달그믐"
+
+msgid "Halloween"
+msgstr "핼러윈"
+
+msgid "Christmas"
+msgstr "크리스마스"
+
+msgid "Easter"
+msgstr "부활절"
+
+msgid "Select backdrop"
+msgstr "배경 이미지 선택"
+
+msgid "Images (*.png *.jpg *.jpeg *.webp *.bmp *.svg)"
+msgstr "이미지 (*.png *.jpg *.jpeg *.webp *.bmp *.svg)"
+
+msgid "All files (*)"
+msgstr "모든 파일 (*)"
+
+msgid "Weather Wallpaper: page error: %1 (%2:%3)"
+msgstr "날씨 배경 화면: 페이지 오류: %1 (%2:%3)"
+
+msgid "Weather Wallpaper: rendering process exited (status %1, code %2); reloading in 3 seconds"
+msgstr "날씨 배경 화면: 렌더링 프로세스가 종료되었습니다 (status %1, code %2). 3초 후 다시 불러옵니다"
+
+msgid "Use KDE's day/night service (KNightTime)"
+msgstr "KDE 낮/밤 전환 서비스(KNightTime) 사용"
+
+msgid "Day/night follows KDE's KNightTime service. The hidden city and coordinates are still used when filled; otherwise the location is detected by IP."
+msgstr "낮/밤은 KDE의 KNightTime 서비스를 따릅니다. 숨겨진 도시와 좌표는 입력되어 있으면 그대로 사용하고, 비어 있으면 IP로 위치를 확인합니다."
+
+msgid "Weather service:"
+msgstr "날씨 서비스:"
+
+msgid "Open-Meteo (global)"
+msgstr "Open-Meteo(전 세계)"
+
+msgid "China Meteorological Administration (CMA)"
+msgstr "중국기상국 (CMA)"
+
+msgid "Changes take effect after you click Apply. If both city and coordinates are empty, the location is detected by IP; weather data comes from the China Meteorological Administration."
+msgstr "변경 사항은 '적용'을 클릭한 후 반영됩니다. 도시와 좌표가 비어 있으면 IP로 위치를 확인하며, 날씨 데이터는 중국기상국에서 가져옵니다."

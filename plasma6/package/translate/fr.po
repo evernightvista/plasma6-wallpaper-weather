@@ -1,0 +1,230 @@
+# French translation for the Weather Wallpaper Plasma 6 plugin.
+# Copyright (C) 2026 WeatherWallpaper contributors
+# This file is distributed under the same license as the package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: plasma6-wallpaper-weather 0.2.0\n"
+"Report-Msgid-Bugs-To: https://github.com/kegechen/WeatherWallpaper/issues\n"
+"POT-Creation-Date: 2026-11-26 00:00+0000\n"
+"PO-Revision-Date: 2026-11-26 00:00+0000\n"
+"Last-Translator: WeatherWallpaper contributors\n"
+"Language-Team: French <kde-i18n-doc@kde.org>\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Changes take effect after you click Apply. If both city and coordinates are empty, the location is detected by IP; weather data comes from Open-Meteo."
+msgstr "Les modifications prennent effet après avoir cliqué sur « Appliquer ». Si la ville et les coordonnées sont vides, la position est détectée par IP ; les données météo proviennent d’Open-Meteo."
+
+msgid "Location"
+msgstr "Emplacement"
+
+msgid "City"
+msgstr "Ville"
+
+msgid "e.g. Beijing; leave empty to locate by IP"
+msgstr "p. ex. Pékin ; laissez vide pour localiser par IP"
+
+msgid "Coordinates"
+msgstr "Coordonnées"
+
+msgid "Latitude, e.g. 39.90"
+msgstr "Latitude, p. ex. 39.90"
+
+msgid "Longitude, e.g. 116.40"
+msgstr "Longitude, p. ex. 116.40"
+
+msgid "Appearance"
+msgstr "Apparence"
+
+msgid "Backdrop"
+msgstr "Fond d’écran"
+
+msgid "Image path or URL; leave empty for none"
+msgstr "Chemin d’image ou URL ; vide = aucun fond"
+
+msgid "Choose…"
+msgstr "Choisir…"
+
+msgid "Clear"
+msgstr "Effacer"
+
+msgid "Minimal mode: show only the backdrop and the card, and play a short animation when the weather changes (pick a backdrop first)"
+msgstr "Mode minimal : n’afficher que le fond et la carte, et jouer une courte animation lorsque la météo change (choisissez d’abord un fond)"
+
+msgid "Sky opacity"
+msgstr "Opacité du ciel"
+
+msgid "Cloud opacity"
+msgstr "Opacité des nuages"
+
+msgid "Bottom panel height"
+msgstr "Hauteur du panneau inférieur"
+
+msgid "Card"
+msgstr "Carte"
+
+msgid "Show weather card"
+msgstr "Afficher la carte météo"
+
+msgid "Show items"
+msgstr "Éléments affichés"
+
+msgid "Hide items"
+msgstr "Éléments masqués"
+
+msgid "Removed from the shown items, e.g. hours"
+msgstr "Retiré des éléments affichés, p. ex. hours"
+
+msgid "Card position"
+msgstr "Position de la carte"
+
+msgid "Top left"
+msgstr "En haut à gauche"
+
+msgid "Top center"
+msgstr "En haut au centre"
+
+msgid "Top right"
+msgstr "En haut à droite"
+
+msgid "Bottom left"
+msgstr "En bas à gauche"
+
+msgid "Bottom center"
+msgstr "En bas au centre"
+
+msgid "Bottom right"
+msgstr "En bas à droite"
+
+msgid "Card margins"
+msgstr "Marges de la carte"
+
+msgid "X / Y pixels"
+msgstr "Pixels X / Y"
+
+msgid "Other"
+msgstr "Autre"
+
+msgid "Festive decorations and Easter eggs (lanterns, fireworks, snowman, meteors…)"
+msgstr "Décorations festives et clins d’œil (lanternes, feux d’artifice, bonhomme de neige, étoiles filantes…)"
+
+msgid "Frame rate"
+msgstr "Fréquence d’images"
+
+msgid "Refresh interval (minutes)"
+msgstr "Intervalle d’actualisation (minutes)"
+
+msgid "Playback duration (seconds)"
+msgstr "Durée de lecture (secondes)"
+
+msgid "Effect preview"
+msgstr "Aperçu de l’effet"
+
+msgid "Live weather"
+msgstr "Météo en direct"
+
+msgid "Clear sky"
+msgstr "Ciel dégagé"
+
+msgid "Sunrise"
+msgstr "Lever du soleil"
+
+msgid "Sunset"
+msgstr "Coucher du soleil"
+
+msgid "Night"
+msgstr "Nuit"
+
+msgid "Partly cloudy"
+msgstr "Partiellement nuageux"
+
+msgid "Overcast"
+msgstr "Couvert"
+
+msgid "Fog"
+msgstr "Brouillard"
+
+msgid "Drizzle"
+msgstr "Bruine"
+
+msgid "Rain"
+msgstr "Pluie"
+
+msgid "Heavy rain"
+msgstr "Forte pluie"
+
+msgid "Thunderstorm"
+msgstr "Orage"
+
+msgid "Snow"
+msgstr "Neige"
+
+msgid "Rainbow"
+msgstr "Arc-en-ciel"
+
+msgid "Clear sky (fast-forward a day)"
+msgstr "Ciel dégagé (une journée en accéléré)"
+
+msgid "Spring Festival"
+msgstr "Nouvel An chinois"
+
+msgid "Lantern Festival"
+msgstr "Fête des lanternes"
+
+msgid "Dragon Boat Festival"
+msgstr "Fête des bateaux-dragons"
+
+msgid "Mid-Autumn Festival"
+msgstr "Fête de la mi-automne"
+
+msgid "National Day"
+msgstr "Fête nationale"
+
+msgid "New Year's Eve"
+msgstr "Saint-Sylvestre"
+
+msgid "Halloween"
+msgstr "Halloween"
+
+msgid "Christmas"
+msgstr "Noël"
+
+msgid "Easter"
+msgstr "Pâques"
+
+msgid "Select backdrop"
+msgstr "Choisir un fond d’écran"
+
+msgid "Images (*.png *.jpg *.jpeg *.webp *.bmp *.svg)"
+msgstr "Images (*.png *.jpg *.jpeg *.webp *.bmp *.svg)"
+
+msgid "All files (*)"
+msgstr "Tous les fichiers (*)"
+
+msgid "Weather Wallpaper: page error: %1 (%2:%3)"
+msgstr "Fond d’écran météo : erreur de page : %1 (%2:%3)"
+
+msgid "Weather Wallpaper: rendering process exited (status %1, code %2); reloading in 3 seconds"
+msgstr "Fond d’écran météo : le processus de rendu s’est arrêté (status %1, code %2) ; rechargement dans 3 secondes"
+
+msgid "Use KDE's day/night service (KNightTime)"
+msgstr "Utiliser le service jour/nuit de KDE (KNightTime)"
+
+msgid "Day/night follows KDE's KNightTime service. The hidden city and coordinates are still used when filled; otherwise the location is detected by IP."
+msgstr "Le jour/nuit suit le service KNightTime de KDE. La ville et les coordonnées masquées restent utilisées si elles sont renseignées ; sinon, la position est détectée par IP."
+
+msgid "Weather service:"
+msgstr "Service météo :"
+
+msgid "Open-Meteo (global)"
+msgstr "Open-Meteo (mondial)"
+
+msgid "China Meteorological Administration (CMA)"
+msgstr "Administration météorologique chinoise (CMA)"
+
+msgid "Changes take effect after you click Apply. If both city and coordinates are empty, the location is detected by IP; weather data comes from the China Meteorological Administration."
+msgstr "Les modifications prennent effet après avoir cliqué sur « Appliquer ». Si la ville et les coordonnées sont vides, la position est détectée par IP ; les données météo proviennent de l'Administration météorologique chinoise."

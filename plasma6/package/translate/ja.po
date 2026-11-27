@@ -1,0 +1,230 @@
+# Japanese translation for the Weather Wallpaper Plasma 6 plugin.
+# Copyright (C) 2026 WeatherWallpaper contributors
+# This file is distributed under the same license as the package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: plasma6-wallpaper-weather 0.2.0\n"
+"Report-Msgid-Bugs-To: https://github.com/kegechen/WeatherWallpaper/issues\n"
+"POT-Creation-Date: 2026-11-26 00:00+0000\n"
+"PO-Revision-Date: 2026-11-26 00:00+0000\n"
+"Last-Translator: WeatherWallpaper contributors\n"
+"Language-Team: Japanese <kde-jp@kde.org>\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Changes take effect after you click Apply. If both city and coordinates are empty, the location is detected by IP; weather data comes from Open-Meteo."
+msgstr "「適用」をクリックすると変更が反映されます。都市と緯度経度を両方空欄にすると、IP で位置を特定します。天気データは Open-Meteo から取得します。"
+
+msgid "Location"
+msgstr "位置"
+
+msgid "City"
+msgstr "都市"
+
+msgid "e.g. Beijing; leave empty to locate by IP"
+msgstr "例: 北京。空欄の場合は IP で位置を特定"
+
+msgid "Coordinates"
+msgstr "緯度・経度"
+
+msgid "Latitude, e.g. 39.90"
+msgstr "緯度（例: 39.90）"
+
+msgid "Longitude, e.g. 116.40"
+msgstr "経度（例: 116.40）"
+
+msgid "Appearance"
+msgstr "外観"
+
+msgid "Backdrop"
+msgstr "背景画像"
+
+msgid "Image path or URL; leave empty for none"
+msgstr "画像のパスまたは URL。空欄の場合は重ねません"
+
+msgid "Choose…"
+msgstr "選択…"
+
+msgid "Clear"
+msgstr "クリア"
+
+msgid "Minimal mode: show only the backdrop and the card, and play a short animation when the weather changes (pick a backdrop first)"
+msgstr "ミニマルモード: 通常は背景画像とカードのみを表示し、天気が変わったときだけ短いアニメーションを再生します（先に背景画像を選んでください）"
+
+msgid "Sky opacity"
+msgstr "空の不透明度"
+
+msgid "Cloud opacity"
+msgstr "雲の不透明度"
+
+msgid "Bottom panel height"
+msgstr "下部パネルの高さ"
+
+msgid "Card"
+msgstr "カード"
+
+msgid "Show weather card"
+msgstr "天気カードを表示"
+
+msgid "Show items"
+msgstr "表示する項目"
+
+msgid "Hide items"
+msgstr "非表示にする項目"
+
+msgid "Removed from the shown items, e.g. hours"
+msgstr "表示する項目から除きます（例: hours）"
+
+msgid "Card position"
+msgstr "カードの位置"
+
+msgid "Top left"
+msgstr "左上"
+
+msgid "Top center"
+msgstr "中央上"
+
+msgid "Top right"
+msgstr "右上"
+
+msgid "Bottom left"
+msgstr "左下"
+
+msgid "Bottom center"
+msgstr "中央下"
+
+msgid "Bottom right"
+msgstr "右下"
+
+msgid "Card margins"
+msgstr "カードの余白"
+
+msgid "X / Y pixels"
+msgstr "X / Y ピクセル"
+
+msgid "Other"
+msgstr "その他"
+
+msgid "Festive decorations and Easter eggs (lanterns, fireworks, snowman, meteors…)"
+msgstr "季節の装飾と隠し要素（ランタン、花火、雪だるま、流星…）"
+
+msgid "Frame rate"
+msgstr "フレームレート"
+
+msgid "Refresh interval (minutes)"
+msgstr "更新間隔（分）"
+
+msgid "Playback duration (seconds)"
+msgstr "1 回の再生時間（秒）"
+
+msgid "Effect preview"
+msgstr "効果プレビュー"
+
+msgid "Live weather"
+msgstr "現在の天気"
+
+msgid "Clear sky"
+msgstr "晴れ"
+
+msgid "Sunrise"
+msgstr "日の出"
+
+msgid "Sunset"
+msgstr "日の入り"
+
+msgid "Night"
+msgstr "夜"
+
+msgid "Partly cloudy"
+msgstr "晴れ時々曇り"
+
+msgid "Overcast"
+msgstr "曇り"
+
+msgid "Fog"
+msgstr "霧"
+
+msgid "Drizzle"
+msgstr "霧雨"
+
+msgid "Rain"
+msgstr "雨"
+
+msgid "Heavy rain"
+msgstr "大雨"
+
+msgid "Thunderstorm"
+msgstr "雷雨"
+
+msgid "Snow"
+msgstr "雪"
+
+msgid "Rainbow"
+msgstr "虹"
+
+msgid "Clear sky (fast-forward a day)"
+msgstr "晴れ（1 日を早送り）"
+
+msgid "Spring Festival"
+msgstr "春節"
+
+msgid "Lantern Festival"
+msgstr "元宵節"
+
+msgid "Dragon Boat Festival"
+msgstr "端午節"
+
+msgid "Mid-Autumn Festival"
+msgstr "中秋節"
+
+msgid "National Day"
+msgstr "国慶節"
+
+msgid "New Year's Eve"
+msgstr "大みそか"
+
+msgid "Halloween"
+msgstr "ハロウィン"
+
+msgid "Christmas"
+msgstr "クリスマス"
+
+msgid "Easter"
+msgstr "イースター"
+
+msgid "Select backdrop"
+msgstr "背景画像を選択"
+
+msgid "Images (*.png *.jpg *.jpeg *.webp *.bmp *.svg)"
+msgstr "画像 (*.png *.jpg *.jpeg *.webp *.bmp *.svg)"
+
+msgid "All files (*)"
+msgstr "すべてのファイル (*)"
+
+msgid "Weather Wallpaper: page error: %1 (%2:%3)"
+msgstr "天気壁紙: ページエラー: %1（%2:%3）"
+
+msgid "Weather Wallpaper: rendering process exited (status %1, code %2); reloading in 3 seconds"
+msgstr "天気壁紙: レンダリングプロセスが終了しました（status %1、code %2）。3 秒後に再読み込みします"
+
+msgid "Use KDE's day/night service (KNightTime)"
+msgstr "KDE の昼夜切り替えサービス（KNightTime）を使う"
+
+msgid "Day/night follows KDE's KNightTime service. The hidden city and coordinates are still used when filled; otherwise the location is detected by IP."
+msgstr "昼夜の切り替えは KDE の KNightTime サービスに従います。非表示の都市と緯度経度は入力済みならそのまま使われ、空の場合は IP で位置を判定します。"
+
+msgid "Weather service:"
+msgstr "天気サービス:"
+
+msgid "Open-Meteo (global)"
+msgstr "Open-Meteo（全世界）"
+
+msgid "China Meteorological Administration (CMA)"
+msgstr "中国気象局 (CMA)"
+
+msgid "Changes take effect after you click Apply. If both city and coordinates are empty, the location is detected by IP; weather data comes from the China Meteorological Administration."
+msgstr "「適用」をクリックすると変更が反映されます。都市と緯度経度が空の場合は IP で位置を判定し、天気データは中国気象局から取得します。"

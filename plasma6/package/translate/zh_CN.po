@@ -1,0 +1,230 @@
+# Simplified Chinese translation for the Weather Wallpaper Plasma 6 plugin.
+# Copyright (C) 2026 WeatherWallpaper contributors
+# This file is distributed under the same license as the package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: plasma6-wallpaper-weather 0.2.0\n"
+"Report-Msgid-Bugs-To: https://github.com/kegechen/WeatherWallpaper/issues\n"
+"POT-Creation-Date: 2026-11-26 00:00+0000\n"
+"PO-Revision-Date: 2026-11-26 00:00+0000\n"
+"Last-Translator: WeatherWallpaper contributors\n"
+"Language-Team: Simplified Chinese <kde-i18n-doc@kde.org>\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Changes take effect after you click Apply. If both city and coordinates are empty, the location is detected by IP; weather data comes from Open-Meteo."
+msgstr "改完点“应用”生效。城市和经纬度都不填时按 IP 定位；天气数据来自 Open-Meteo。"
+
+msgid "Location"
+msgstr "位置"
+
+msgid "City"
+msgstr "城市"
+
+msgid "e.g. Beijing; leave empty to locate by IP"
+msgstr "比如 北京；留空按 IP 定位"
+
+msgid "Coordinates"
+msgstr "经纬度"
+
+msgid "Latitude, e.g. 39.90"
+msgstr "纬度，如 39.90"
+
+msgid "Longitude, e.g. 116.40"
+msgstr "经度，如 116.40"
+
+msgid "Appearance"
+msgstr "画面"
+
+msgid "Backdrop"
+msgstr "底层壁纸"
+
+msgid "Image path or URL; leave empty for none"
+msgstr "图片路径或 URL；留空 = 不叠加"
+
+msgid "Choose…"
+msgstr "选择…"
+
+msgid "Clear"
+msgstr "清除"
+
+msgid "Minimal mode: show only the backdrop and the card, and play a short animation when the weather changes (pick a backdrop first)"
+msgstr "极简模式：平时只显示底层壁纸和卡片，天气变化时播放一小段动画（建议先选一张底层壁纸）"
+
+msgid "Sky opacity"
+msgstr "天空不透明度"
+
+msgid "Cloud opacity"
+msgstr "云不透明度"
+
+msgid "Bottom panel height"
+msgstr "底部面板高度"
+
+msgid "Card"
+msgstr "卡片"
+
+msgid "Show weather card"
+msgstr "显示天气卡片"
+
+msgid "Show items"
+msgstr "显示内容"
+
+msgid "Hide items"
+msgstr "隐藏内容"
+
+msgid "Removed from the shown items, e.g. hours"
+msgstr "从显示内容里去掉，比如 hours"
+
+msgid "Card position"
+msgstr "卡片位置"
+
+msgid "Top left"
+msgstr "左上"
+
+msgid "Top center"
+msgstr "顶部居中"
+
+msgid "Top right"
+msgstr "右上"
+
+msgid "Bottom left"
+msgstr "左下"
+
+msgid "Bottom center"
+msgstr "底部居中"
+
+msgid "Bottom right"
+msgstr "右下"
+
+msgid "Card margins"
+msgstr "卡片边距"
+
+msgid "X / Y pixels"
+msgstr "X / Y 像素"
+
+msgid "Other"
+msgstr "其他"
+
+msgid "Festive decorations and Easter eggs (lanterns, fireworks, snowman, meteors…)"
+msgstr "节日装饰与彩蛋（灯笼、烟花、雪人、流星…）"
+
+msgid "Frame rate"
+msgstr "帧率"
+
+msgid "Refresh interval (minutes)"
+msgstr "刷新间隔（分钟）"
+
+msgid "Playback duration (seconds)"
+msgstr "每次播放（秒）"
+
+msgid "Effect preview"
+msgstr "效果预览"
+
+msgid "Live weather"
+msgstr "实时天气"
+
+msgid "Clear sky"
+msgstr "晴"
+
+msgid "Sunrise"
+msgstr "日出"
+
+msgid "Sunset"
+msgstr "日落"
+
+msgid "Night"
+msgstr "夜晚"
+
+msgid "Partly cloudy"
+msgstr "多云"
+
+msgid "Overcast"
+msgstr "阴天"
+
+msgid "Fog"
+msgstr "雾"
+
+msgid "Drizzle"
+msgstr "毛毛雨"
+
+msgid "Rain"
+msgstr "中雨"
+
+msgid "Heavy rain"
+msgstr "暴雨"
+
+msgid "Thunderstorm"
+msgstr "雷阵雨"
+
+msgid "Snow"
+msgstr "雪"
+
+msgid "Rainbow"
+msgstr "彩虹"
+
+msgid "Clear sky (fast-forward a day)"
+msgstr "晴（一天快进）"
+
+msgid "Spring Festival"
+msgstr "春节"
+
+msgid "Lantern Festival"
+msgstr "元宵节"
+
+msgid "Dragon Boat Festival"
+msgstr "端午节"
+
+msgid "Mid-Autumn Festival"
+msgstr "中秋节"
+
+msgid "National Day"
+msgstr "国庆节"
+
+msgid "New Year's Eve"
+msgstr "跨年夜"
+
+msgid "Halloween"
+msgstr "万圣节"
+
+msgid "Christmas"
+msgstr "圣诞节"
+
+msgid "Easter"
+msgstr "复活节"
+
+msgid "Select backdrop"
+msgstr "选择底层壁纸"
+
+msgid "Images (*.png *.jpg *.jpeg *.webp *.bmp *.svg)"
+msgstr "图片 (*.png *.jpg *.jpeg *.webp *.bmp *.svg)"
+
+msgid "All files (*)"
+msgstr "所有文件 (*)"
+
+msgid "Weather Wallpaper: page error: %1 (%2:%3)"
+msgstr "天气壁纸：页面错误：%1（%2:%3）"
+
+msgid "Weather Wallpaper: rendering process exited (status %1, code %2); reloading in 3 seconds"
+msgstr "天气壁纸：渲染进程退出（status=%1，code=%2），3 秒后重载"
+
+msgid "Use KDE's day/night service (KNightTime)"
+msgstr "使用 KDE 昼夜交替服务（KNightTime）"
+
+msgid "Day/night follows KDE's KNightTime service. The hidden city and coordinates are still used when filled; otherwise the location is detected by IP."
+msgstr "昼夜切换跟随 KDE 的 KNightTime 服务。已隐藏的城市和经纬度在已填写时仍会使用；留空则按 IP 定位。"
+
+msgid "Weather service:"
+msgstr "天气服务："
+
+msgid "Open-Meteo (global)"
+msgstr "Open-Meteo（全球）"
+
+msgid "China Meteorological Administration (CMA)"
+msgstr "中国气象局 (CMA)"
+
+msgid "Changes take effect after you click Apply. If both city and coordinates are empty, the location is detected by IP; weather data comes from the China Meteorological Administration."
+msgstr "点击「应用」后生效。城市和经纬度都留空时按 IP 定位；天气数据来自中国气象局。"

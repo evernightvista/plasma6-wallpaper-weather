@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+
+  <!-- 字段和 host.js 的配置表一一对应；ConfigPropertyMap 会把 General 组的项暴露成 configuration.<名字> -->
+  <group name="General">
+    <entry name="WeatherProvider" type="String">
+      <label>天气数据服务商：openmeteo（Open-Meteo）或 cma（中国气象局）</label>
+      <default>openmeteo</default>
+    </entry>
+    <entry name="City" type="String">
+      <label>城市名；留空按 IP 定位</label>
+      <default></default>
+    </entry>
+    <entry name="Lat" type="String">
+      <label>纬度；和经度一起填时城市名只作显示用</label>
+      <default></default>
+    </entry>
+    <entry name="Lon" type="String">
+      <label>经度</label>
+      <default></default>
+    </entry>
+    <entry name="UseNightTime" type="Bool">
+      <label>使用 KDE 的昼夜交替服务（KNightTime）：位置由 GeoIP 自动确定，城市和经纬度不再生效</label>
+      <default>false</default>
+    </entry>
+    <entry name="Panel" type="Bool">
+      <label>显示天气卡片</label>
+      <default>true</default>
+    </entry>
+    <entry name="Show" type="String">
+      <label>卡片上显示的内容（逗号分隔）；留空 = 只显示城市和当前天气</label>
+      <default>hilo,src,aqi,feel,hum,wind,hours,days,sun,upd</default>
+    </entry>
+    <entry name="Hide" type="String">
+      <label>从显示内容里去掉的项（逗号分隔）</label>
+      <default></default>
+    </entry>
+    <entry name="CardPos" type="String">
+      <label>卡片位置：tl tc tr bl bc br</label>
+      <default>tr</default>
+    </entry>
+    <entry name="CardX" type="Int">
+      <label>卡片离左右边的距离（像素；居中时是相对中线的偏移）</label>
+      <default>32</default>
+    </entry>
+    <entry name="CardY" type="Int">
+      <label>卡片离上下边的距离（像素）</label>
+      <default>32</default>
+    </entry>
+    <entry name="Backdrop" type="String">
+      <label>底层壁纸（图片路径或 URL）；填了就是壁纸叠加，留空 = 不叠加</label>
+      <default></default>
+    </entry>
+    <entry name="Minimal" type="Bool">
+      <label>极简模式：平时只显示底层壁纸和卡片，天气变化时播放一小段动画</label>
+      <default>false</default>
+    </entry>
+    <entry name="PlaySeconds" type="Int">
+      <label>每次播放天气动画的秒数（5–3600）</label>
+      <default>30</default>
+    </entry>
+    <entry name="SkyOpacity" type="Double">
+      <label>壁纸叠加时天空的不透明度（0.05–1）</label>
+      <default>0.45</default>
+    </entry>
+    <entry name="CloudAlpha" type="Double">
+      <label>壁纸叠加时云的不透明度（0.1–1）</label>
+      <default>0.72</default>
+    </entry>
+    <entry name="Fps" type="Int">
+      <label>画面帧率（5–60）</label>
+      <default>24</default>
+    </entry>
+    <entry name="Refresh" type="Int">
+      <label>取天气的间隔（分钟，5–180）</label>
+      <default>15</default>
+    </entry>
+    <entry name="Festive" type="Bool">
+      <label>节日装饰与彩蛋</label>
+      <default>true</default>
+    </entry>
+    <entry name="Preview" type="String">
+      <label>效果预览：留空 = 实时天气；clear / rain / heavy / thunder / snow / rainbow / cny / xmas …，加 " day" 一天快进</label>
+      <default></default>
+    </entry>
+    <entry name="Ground" type="Double">
+      <label>底部面板（任务栏）占屏幕高度的比例，雨雪落在它上沿，0.0444 ≈ 1080p 下的 48 像素</label>
+      <default>0.0444</default>
+    </entry>
+  </group>
+</kcfg>

@@ -1,0 +1,33 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "KairikiFedora",
+                "Email": "13278297951@sina.cn"
+            }
+        ],
+        "Category": "",
+        "Description": "Live sky and weather wallpaper: sun, moon, clouds, rain, snow and a weather card, driven by Qt WebEngine",
+        "Description[de]": "Animiertes Wetter-Hintergrundbild: Sonne, Mond, Wolken, Regen, Schnee und eine Wetterkarte, angetrieben von Qt WebEngine",
+        "Description[fr]": "Fond d'écran météo animé : soleil, lune, nuages, pluie, neige et une carte météo, animés par Qt WebEngine",
+        "Description[ja]": "太陽・月・雲・雨・雪と天気カードがリアルタイムの天気に合わせて動く、Qt WebEngine ベースの動く天気壁紙",
+        "Description[ko]": "태양, 달, 구름, 비, 눈과 날씨 카드가 실시간 날씨에 따라 움직이는 Qt WebEngine 기반 날씨 배경 화면",
+        "Description[zh_CN]": "实时天气动态壁纸：天空、云、雨雪、日月随真实天气变化，桌面上显示天气卡片",
+        "Description[zh_TW]": "即時天氣動態桌布：天空、雲、雨雪、日月隨真實天氣變化，桌面上顯示天氣卡片",
+        "Icon": "weather-clear",
+        "Id": "io.github.weatherwallpaper.weather",
+        "License": "GPL-3.0-or-later",
+        "Name": "Weather Wallpaper",
+        "Name[de]": "Wetterhintergrund",
+        "Name[fr]": "Fond d'écran météo",
+        "Name[ja]": "天気壁紙",
+        "Name[ko]": "날씨 배경 화면",
+        "Name[zh_CN]": "天气壁纸",
+        "Name[zh_TW]": "天氣桌布",
+        "Version": "45.0.0",
+        "Website": "https://github.com/kegechen/WeatherWallpaper"
+    },
+    "Keywords": "weather,wallpaper,sky,天气,壁纸",
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}

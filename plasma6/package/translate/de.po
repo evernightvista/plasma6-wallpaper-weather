@@ -1,0 +1,230 @@
+# German translation for the Weather Wallpaper Plasma 6 plugin.
+# Copyright (C) 2026 WeatherWallpaper contributors
+# This file is distributed under the same license as the package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: plasma6-wallpaper-weather 0.2.0\n"
+"Report-Msgid-Bugs-To: https://github.com/kegechen/WeatherWallpaper/issues\n"
+"POT-Creation-Date: 2026-11-26 00:00+0000\n"
+"PO-Revision-Date: 2026-11-26 00:00+0000\n"
+"Last-Translator: WeatherWallpaper contributors\n"
+"Language-Team: German <kde-i18n-de@kde.org>\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Changes take effect after you click Apply. If both city and coordinates are empty, the location is detected by IP; weather data comes from Open-Meteo."
+msgstr "Änderungen werden nach einem Klick auf „Anwenden“ übernommen. Wenn Stadt und Koordinaten leer bleiben, wird der Standort per IP ermittelt; die Wetterdaten stammen von Open-Meteo."
+
+msgid "Location"
+msgstr "Ort"
+
+msgid "City"
+msgstr "Stadt"
+
+msgid "e.g. Beijing; leave empty to locate by IP"
+msgstr "z. B. Peking; leer lassen für Ortung per IP"
+
+msgid "Coordinates"
+msgstr "Koordinaten"
+
+msgid "Latitude, e.g. 39.90"
+msgstr "Breitengrad, z. B. 39.90"
+
+msgid "Longitude, e.g. 116.40"
+msgstr "Längengrad, z. B. 116.40"
+
+msgid "Appearance"
+msgstr "Darstellung"
+
+msgid "Backdrop"
+msgstr "Hintergrundbild"
+
+msgid "Image path or URL; leave empty for none"
+msgstr "Bildpfad oder URL; leer = keins"
+
+msgid "Choose…"
+msgstr "Auswählen…"
+
+msgid "Clear"
+msgstr "Leeren"
+
+msgid "Minimal mode: show only the backdrop and the card, and play a short animation when the weather changes (pick a backdrop first)"
+msgstr "Minimalmodus: nur Hintergrundbild und Karte anzeigen und bei Wetteränderung eine kurze Animation abspielen (zuerst ein Hintergrundbild wählen)"
+
+msgid "Sky opacity"
+msgstr "Himmel-Deckkraft"
+
+msgid "Cloud opacity"
+msgstr "Wolken-Deckkraft"
+
+msgid "Bottom panel height"
+msgstr "Höhe der unteren Leiste"
+
+msgid "Card"
+msgstr "Karte"
+
+msgid "Show weather card"
+msgstr "Wetterkarte anzeigen"
+
+msgid "Show items"
+msgstr "Angezeigte Elemente"
+
+msgid "Hide items"
+msgstr "Ausgeblendete Elemente"
+
+msgid "Removed from the shown items, e.g. hours"
+msgstr "Wird aus den angezeigten Elementen entfernt, z. B. hours"
+
+msgid "Card position"
+msgstr "Kartenposition"
+
+msgid "Top left"
+msgstr "Oben links"
+
+msgid "Top center"
+msgstr "Oben mittig"
+
+msgid "Top right"
+msgstr "Oben rechts"
+
+msgid "Bottom left"
+msgstr "Unten links"
+
+msgid "Bottom center"
+msgstr "Unten mittig"
+
+msgid "Bottom right"
+msgstr "Unten rechts"
+
+msgid "Card margins"
+msgstr "Kartenabstände"
+
+msgid "X / Y pixels"
+msgstr "X-/Y-Pixel"
+
+msgid "Other"
+msgstr "Sonstiges"
+
+msgid "Festive decorations and Easter eggs (lanterns, fireworks, snowman, meteors…)"
+msgstr "Festliche Dekorationen und Easter Eggs (Laternen, Feuerwerk, Schneemann, Sternschnuppen…)"
+
+msgid "Frame rate"
+msgstr "Bildrate"
+
+msgid "Refresh interval (minutes)"
+msgstr "Aktualisierungsintervall (Minuten)"
+
+msgid "Playback duration (seconds)"
+msgstr "Wiedergabedauer (Sekunden)"
+
+msgid "Effect preview"
+msgstr "Effektvorschau"
+
+msgid "Live weather"
+msgstr "Live-Wetter"
+
+msgid "Clear sky"
+msgstr "Klarer Himmel"
+
+msgid "Sunrise"
+msgstr "Sonnenaufgang"
+
+msgid "Sunset"
+msgstr "Sonnenuntergang"
+
+msgid "Night"
+msgstr "Nacht"
+
+msgid "Partly cloudy"
+msgstr "Teilweise bewölkt"
+
+msgid "Overcast"
+msgstr "Bedeckt"
+
+msgid "Fog"
+msgstr "Nebel"
+
+msgid "Drizzle"
+msgstr "Nieselregen"
+
+msgid "Rain"
+msgstr "Regen"
+
+msgid "Heavy rain"
+msgstr "Starkregen"
+
+msgid "Thunderstorm"
+msgstr "Gewitter"
+
+msgid "Snow"
+msgstr "Schnee"
+
+msgid "Rainbow"
+msgstr "Regenbogen"
+
+msgid "Clear sky (fast-forward a day)"
+msgstr "Klarer Himmel (ein Tag im Zeitraffer)"
+
+msgid "Spring Festival"
+msgstr "Chinesisches Neujahrsfest"
+
+msgid "Lantern Festival"
+msgstr "Laternenfest"
+
+msgid "Dragon Boat Festival"
+msgstr "Drachenbootfest"
+
+msgid "Mid-Autumn Festival"
+msgstr "Mondfest"
+
+msgid "National Day"
+msgstr "Nationalfeiertag (China)"
+
+msgid "New Year's Eve"
+msgstr "Silvester"
+
+msgid "Halloween"
+msgstr "Halloween"
+
+msgid "Christmas"
+msgstr "Weihnachten"
+
+msgid "Easter"
+msgstr "Ostern"
+
+msgid "Select backdrop"
+msgstr "Hintergrundbild auswählen"
+
+msgid "Images (*.png *.jpg *.jpeg *.webp *.bmp *.svg)"
+msgstr "Bilder (*.png *.jpg *.jpeg *.webp *.bmp *.svg)"
+
+msgid "All files (*)"
+msgstr "Alle Dateien (*)"
+
+msgid "Weather Wallpaper: page error: %1 (%2:%3)"
+msgstr "Wetterhintergrund: Seitenfehler: %1 (%2:%3)"
+
+msgid "Weather Wallpaper: rendering process exited (status %1, code %2); reloading in 3 seconds"
+msgstr "Wetterhintergrund: Renderprozess beendet (Status %1, Code %2); Neuladen in 3 Sekunden"
+
+msgid "Use KDE's day/night service (KNightTime)"
+msgstr "KDE-Tag-/Nacht-Dienst (KNightTime) verwenden"
+
+msgid "Day/night follows KDE's KNightTime service. The hidden city and coordinates are still used when filled; otherwise the location is detected by IP."
+msgstr "Tag/Nacht folgt dem KNightTime-Dienst von KDE. Ausgeblendete Stadt und Koordinaten werden weiterhin verwendet, wenn sie ausgefüllt sind; andernfalls wird der Standort per IP ermittelt."
+
+msgid "Weather service:"
+msgstr "Wetterdienst:"
+
+msgid "Open-Meteo (global)"
+msgstr "Open-Meteo (weltweit)"
+
+msgid "China Meteorological Administration (CMA)"
+msgstr "China Meteorological Administration (CMA)"
+
+msgid "Changes take effect after you click Apply. If both city and coordinates are empty, the location is detected by IP; weather data comes from the China Meteorological Administration."
+msgstr "Änderungen werden nach Klick auf „Übernehmen“ wirksam. Sind Stadt und Koordinaten leer, wird der Standort per IP ermittelt; die Wetterdaten stammen von der China Meteorological Administration."

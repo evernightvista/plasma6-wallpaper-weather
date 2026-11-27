@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>卡片设置</title>
+<script src="font.js"></script>
+<style>
+  /* 卡片设置窗口：窗口本身是 Mica 背景，页面透明；控件按 Windows 11 深色风格。改动实时生效、自动保存，没有保存 / 取消按钮 */
+  :root { color-scheme: dark; --fg: #fff; --dim: rgba(255,255,255,.66); --line: rgba(255,255,255,.08); --ctl: rgba(255,255,255,.06); --ctl2: rgba(255,255,255,.1); --acc: #60cdff; --bad: #ff99a4; --warn: #fce100; --snap: #ff5fa2; }
+  html, body { margin: 0; height: 100%; background: transparent; color: var(--fg); user-select: none; cursor: default; }
+  body { font: 13.5px/1.45 "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; display: flex; flex-direction: column; }
+  html.ww-misans body { font-family: "MiSans", "MiSans VF", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; }
+  main { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 12px 20px 10px; }
+  section { padding: 12px 14px; border-radius: 8px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
+  /* 两栏：左边基本信息 + 卡片内容，右边位置（预览图 + 位置按钮 + 偏移）+ 天气画面；窗口太窄（小屏收小了窗口）时上下排 */
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) 404px; gap: 12px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  @media (max-width: 800px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  /* 表单：左边标签、右边控件；说明、搜索框等占右边一列 */
+  .form { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 8px 10px; align-items: center; }
+  .form > label { color: var(--dim); }
+  .form .c2 { grid-column: 2; min-width: 0; }
+  .form .hint.c2 { margin-top: -3px; }
+  /* 隐藏卡片：位置、偏移不可调；预览图只变暗，里面其他卡片的框照样能点（切换编辑） */
+  section.off .grid, section.off .offs, section.off .hint.drag { opacity: .4; pointer-events: none; }
+  section.off .grid button:disabled, section.off .offs :disabled { opacity: 1; }   /* 也禁用了（Tab 键进不去），整块已经变暗，别再暗一层 */
+  section.off #thumb .scr { opacity: .6; }
+  h2 { margin: 0 0 8px; font-size: 13.5px; font-weight: 600; }
+  .hint { color: var(--dim); font-size: 12px; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  button, input, select {
+    font: inherit; color: var(--fg); background: var(--ctl); border: 1px solid var(--line); border-bottom-color: rgba(255,255,255,.04);
+    border-radius: 5px; height: 32px; box-sizing: border-box; outline: none;
+  }
+  button { padding: 0 14px; cursor: pointer; }
+  button:hover:not(:disabled) { background: var(--ctl2); }
+  button:active:not(:disabled) { background: rgba(255,255,255,.04); color: var(--dim); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--acc); color: #000; border-color: transparent; font-weight: 600; }
+  button.primary:hover:not(:disabled) { background: #5ab9e8; }
+  button.danger { color: var(--bad); }
+  input, select { padding: 0 10px; }
+  input:focus, select:focus { border-bottom: 2px solid var(--acc); }
+  select option { background: #2b2b2b; }
+
+  /* 卡片页签：固定在窗口顶部（不跟着下面的内容滚动），当前编辑的那张下面一条强调色；后面紧跟「＋ 新增卡片」。
+     卡片多了一排放不下：页签条可以左右滚（两头出现 ‹ › 箭头，滚轮也行），当前那张自动滚到看得见的地方 */
+  #tabbar { flex: none; display: flex; align-items: flex-end; gap: 4px; margin: 0 22px; padding-top: 8px; border-bottom: 1px solid rgba(255,255,255,.1); }
+  #tabs { position: relative; flex: 0 1 auto; min-width: 0; display: flex; gap: 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  #tabs::-webkit-scrollbar { display: none; }
+  #tabs .tab { flex: none; position: relative; height: 36px; max-width: 180px; padding: 0 12px; border: none; border-radius: 6px 6px 0 0; background: transparent;
+    color: var(--dim); font-size: 13px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  #tabs .tab .nm { overflow: hidden; text-overflow: ellipsis; }
+  #tabs .tab:hover:not(.on) { background: var(--ctl); color: var(--fg); }
+  #tabs .tab.on { color: #fff; font-weight: 600; background: rgba(255,255,255,.05); }
+  #tabs .tab.on::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--acc); }
+  #tabs .tab.hid .nm { font-style: italic; }
+  #tabs .tab.offc:not(.on) { color: rgba(255,255,255,.42); }
+  #tabs .tab svg { width: 12px; height: 12px; flex: none; }
+  #tabs .tab .cloud { color: var(--acc); }
+  #tabbar .tarr { display: none; flex: none; width: 26px; height: 36px; padding: 0; border: none; border-radius: 6px 6px 0 0; background: transparent; color: var(--dim); }
+  #tabbar.ovf .tarr { display: inline-flex; align-items: center; justify-content: center; }
+  #tabbar .tarr svg { width: 14px; height: 14px; }
+  #tabbar .tarr:disabled { opacity: .25; }
+  #tabNew { flex: none; height: 28px; margin: 0 0 4px 4px; padding: 0 10px; border-style: dashed; font-size: 12.5px; white-space: nowrap; }
+
+  /* 分段按钮（自动定位 / 指定城市） */
+  .seg { display: flex; gap: 4px; padding: 3px; border-radius: 7px; background: rgba(0,0,0,.18); }
+  .seg button { flex: 1; height: 30px; border: none; background: transparent; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seg button.on { background: var(--ctl2); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; }
+  #cityBox { position: relative; }
+  #q { flex: 1; min-width: 0; }
+  /* 搜索结果：搜索框下面弹出的列表，盖在下面的内容上（不把整页往下推）；点别处收起 */
+  #results { position: absolute; left: 0; right: 0; top: 36px; z-index: 5; max-height: 260px; overflow-y: auto; padding: 4px; border-radius: 7px;
+    background: #2b2b2b; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  #results:empty { display: none; }
+  #results .it { padding: 6px 10px; border-radius: 5px; cursor: pointer; }
+  #results .it:hover { background: var(--ctl2); }
+  #results .it b { font-weight: 600; margin-right: 8px; }
+  #results .msg { padding: 6px 10px; color: var(--dim); }
+  #results .src { padding: 4px 10px 2px; color: var(--dim); font-size: 11px; opacity: .7; }
+
+  #screen { flex: 1; min-width: 0; }
+  #identify { flex: none; padding: 0 10px; }
+  .note { margin-top: 8px; padding: 7px 10px; border-radius: 6px; font-size: 12.5px; display: flex; align-items: center; gap: 10px; }
+  .note.warn { background: rgba(252,225,0,.1); color: #ffe98a; }
+  .note.bad { background: rgba(255,99,120,.13); color: var(--bad); }
+  .note.info { background: rgba(96,205,255,.1); color: #bfe9ff; margin: 0; }
+  .note:empty { display: none; }
+  .note svg { width: 16px; height: 16px; flex: none; }
+
+  /* 位置：上面缩略图（可拖动卡片、点其他卡片切换），下面 6 个位置按钮和偏移 */
+  #posSec { display: flex; flex-direction: column; gap: 12px; }
+  #posSec h2 { margin: 0; }
+  #thumb { position: relative; flex: none; width: 376px; height: 220px; margin-bottom: 18px; }   /* 尺寸与脚本里的 TW / TH 一致；下面留出说明文字的位置 */
+  #thumb .scr { position: absolute; border-radius: 4px; background: linear-gradient(160deg, #3c5b8c, #1d2c4a); box-shadow: 0 0 0 1px rgba(255,255,255,.18); overflow: hidden; }
+  #thumb .tb { position: absolute; background: rgba(0,0,0,.45); }
+  #thumb .box { position: absolute; box-sizing: border-box; border-radius: 3px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); font-size: 10px; color: rgba(255,255,255,.8); text-align: center; overflow: hidden; white-space: nowrap; padding-top: 2px; transition: left .2s, top .2s; }
+  #thumb .box .cloud { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; transform: translate(-50%, -50%); color: var(--acc); pointer-events: none; }
+  #thumb .box.me .cloud { color: #fff; }
+  #thumb .box.me { background: rgba(96,205,255,.45); border-color: var(--acc); color: #fff; font-weight: 600; z-index: 1; cursor: move; }
+  #thumb .box.me.drag { transition: none; }
+  #thumb .box.others { cursor: pointer; }
+  #thumb .box.others:hover { background: rgba(255,255,255,.3); }
+  #thumb .box.bad { background: rgba(255,99,120,.35); border: 1px dashed var(--bad); }
+  /* 隐藏的卡片：虚线框 + 闭眼，画在正常卡片下面（DOM 里排在前面）；正在编辑的那张不能拖 */
+  #thumb .box.ghost { background: rgba(255,255,255,.05); border: 1px dashed rgba(255,255,255,.45); color: rgba(255,255,255,.6); font-weight: normal; }
+  /* 正在编辑的这张画在最上面、底色不透明：和别的卡片叠在一起时（放不下画在期望的位置）不透出下面卡片的名字 */
+  #thumb .box.ghost.me { background: rgba(36,64,96,.95); border-color: var(--acc); color: #fff; cursor: default; }
+  #thumb .box.ghost.bad { background: rgba(255,99,120,.12); border-color: var(--bad); color: var(--bad); }   /* 现在重新显示会放不下 */
+  #thumb .box.ghost.me.bad { background: rgba(84,36,50,.95); }
+  #thumb .box .eye { position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; transform: translate(-50%, -50%); pointer-events: none; }
+  /* 拖动时的对齐线；被对齐到的卡片边框同色 */
+  #thumb .guides { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  #thumb .guide { position: absolute; background: var(--snap); }
+  #thumb .guide.v { top: 0; bottom: 0; width: 1px; margin-left: -.5px; }
+  #thumb .guide.h { left: 0; right: 0; height: 1px; margin-top: -.5px; }
+  #thumb .box.snap { border: 1px solid var(--snap); }
+  #thumb .cap { position: absolute; left: 0; right: 0; bottom: -18px; text-align: center; font-size: 11.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #thumb .none { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--dim); font-size: 12px; border-radius: 4px; border: 1px dashed var(--line); padding: 10px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .grid button { height: 32px; padding: 0 4px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 12.5px; white-space: nowrap; }
+  .grid button.on { background: rgba(96,205,255,.16); border-color: var(--acc); }
+  .grid i { position: relative; flex: none; width: 22px; height: 15px; border-radius: 2px; border: 1px solid rgba(255,255,255,.5); box-sizing: border-box; }
+  .grid i::after { content: ''; position: absolute; width: 7px; height: 5px; border-radius: 1px; background: currentColor; }
+  .grid button.on i::after { background: var(--acc); }
+  .grid [data-p^="t"] i::after { top: 2px; } .grid [data-p^="b"] i::after { bottom: 2px; }
+  .grid [data-p$="l"] i::after { left: 2px; } .grid [data-p$="r"] i::after { right: 2px; } .grid [data-p$="c"] i::after { left: 6.5px; }
+  .offs { display: flex; gap: 12px; }
+  #fitNote { margin-top: 0; }
+  .off { flex: 1; min-width: 0; }
+  .off label { display: block; margin-bottom: 4px; color: var(--dim); font-size: 12px; }
+  .step { display: flex; min-width: 0; }
+  .step input { width: 0; flex: 1; min-width: 0; text-align: center; border-radius: 0; border-left: none; border-right: none; }
+  .step button { width: 34px; padding: 0; }
+  .step button:first-child { border-radius: 5px 0 0 5px; } .step button:last-child { border-radius: 0 5px 5px 0; }
+  input[type=number]::-webkit-inner-spin-button { display: none; }
+
+  label.chk { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  label.chk + label.chk { margin-top: 12px; }
+  label.chk input, label.ck input { appearance: none; flex: none; width: 20px; height: 20px; margin: 1px 0 0; padding: 0; border-radius: 4px; border: 1px solid rgba(255,255,255,.6); background: transparent; cursor: pointer; }
+  label.chk input:checked, label.ck input:checked { background: var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center/14px no-repeat; border-color: var(--acc); }
+  label.chk input:disabled, label.ck input:disabled { opacity: .45; cursor: default; }
+  label.chk:has(input:disabled), label.ck:has(input:disabled) { cursor: default; }
+
+  /* 卡片内容：上面大 / 中 / 小三个快捷档（只管逐小时、未来几天、底部一行），下面逐项勾选；勾选正好是某一档时那档亮起，右上角是卡片大小 */
+  #showSec .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  #showSec .hd h2 { margin: 0; }
+  #sizeTag { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #showSec .hint { margin: 6px 0 10px; }
+  .shows { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 9px 10px; align-items: center; }
+  .shows > span { color: var(--dim); }
+  .shows > div { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  label.ck { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap; }
+  label.ck input { width: 18px; height: 18px; margin: 0; }
+  #showSec.off .seg, #showSec.off .shows { opacity: .4; pointer-events: none; }
+  #showSec.off :disabled { opacity: 1; }   /* 整块已经变暗，别再暗一层 */
+
+  /* 自定义卡片（内容由 cards 文件夹里的脚本画）：没有城市、卡片内容勾选、天气画面，换成脚本和高度；脚本出错的原因显示在这里 */
+  body.custom .wx { display: none !important; }
+  body:not(.custom) .cu { display: none !important; }
+  #custSec .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  #custSec .hd h2 { margin: 0; }
+  #hTag { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #script { flex: 1; min-width: 0; }
+  #openCards { flex: none; padding: 0 10px; }
+  .hstep { flex: none; width: 140px; }
+  #custSec > .hint { margin-top: 8px; }
+  #custSec.off .hstep, #custSec.auto .hstep { opacity: .4; pointer-events: none; }   /* auto：脚本写了 autoHeight，高度由内容定，不能调 */
+  #custSec.off :disabled { opacity: 1; }
+  /* 刷新按钮：联网的脚本（或脚本里写了 refreshButton）才有；等结果时图标转起来 */
+  #cref { flex: none; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; }
+  #cref svg { width: 14px; height: 14px; flex: none; }
+  #cref.busy { cursor: progress; }
+  #cref.busy svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #crefNote { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #crefNote.bad { color: var(--bad); }
+  #cerrNote { align-items: flex-start; }
+  #cerrNote b { display: block; margin-top: 3px; font-weight: 600; white-space: pre-wrap; word-break: break-word; user-select: text; cursor: text; }
+
+  /* 「＋ 新增卡片」弹出的菜单：天气卡片 / cards 文件夹里的各个脚本 / 打开文件夹 */
+  #addMenu { position: fixed; z-index: 20; display: none; min-width: 250px; max-width: 360px; max-height: 70vh; overflow-y: auto; padding: 4px; border-radius: 8px;
+    background: #2b2b2b; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  #addMenu.open { display: block; }
+  #addMenu button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; height: auto; padding: 6px 10px; border: none; border-radius: 5px; background: transparent; text-align: left; }
+  #addMenu button:hover:not(:disabled) { background: var(--ctl2); }
+  #addMenu button .hint { font-size: 11.5px; }
+  #addMenu .mh { padding: 6px 10px 2px; color: var(--dim); font-size: 11.5px; }
+  #addMenu .sep { height: 1px; margin: 4px 6px; background: var(--line); }
+  #addMenu .msg { padding: 4px 10px 6px; color: var(--dim); font-size: 12px; }
+
+  footer { display: flex; align-items: center; gap: 8px; padding: 12px 22px 16px; border-top: 1px solid var(--line); background: rgba(0,0,0,.12); }
+  footer .sp { flex: 1; }
+  footer button { min-width: 96px; }
+  footer #vis { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  footer #vis svg { width: 16px; height: 16px; flex: none; }
+  #state { font-size: 12px; color: var(--dim); text-align: right; }
+  #state.bad { color: var(--bad); }
+</style>
+</head>
+<body>
+<nav id="tabbar">
+  <button id="tabL" class="tarr" title="往左看更多卡片"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+  <div id="tabs"></div>
+  <button id="tabR" class="tarr" title="往右看更多卡片"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+  <button id="tabNew">＋ 新增卡片</button>
+</nav>
+<div id="addMenu"></div>
+<main>
+  <div class="cols">
+    <div class="col">
+      <div id="offNote" class="note info"></div>
+      <section>
+        <h2>基本信息</h2>
+        <div class="form">
+          <label for="name">名称</label>
+          <input id="name" placeholder="卡片名称（留空用城市名）" spellcheck="false" maxlength="24">
+          <label class="wx">城市</label>
+          <div class="seg wx"><button id="mAuto">自动定位</button><button id="mCity">指定城市</button></div>
+          <div id="cityBox" class="c2 wx">
+            <div class="row"><input id="q" placeholder="输入城市名，如 杭州、Tokyo" spellcheck="false"><button id="go">搜索</button></div>
+            <div id="results"></div>
+          </div>
+          <div id="cur" class="hint c2 wx"></div>
+          <label for="screen">显示器</label>
+          <div class="row"><select id="screen"></select><button id="identify" title="在每块屏中间显示编号，对照这里的“显示器 N”">识别</button></div>
+          <div class="hint c2">只有放了天气卡片的屏才有天气画面，其余屏保持系统壁纸</div>
+        </div>
+        <div id="scrNote" class="note warn"></div>
+      </section>
+
+      <section id="custSec" class="cu">
+        <div class="hd"><h2>自定义卡片</h2><span id="hTag"></span></div>
+        <div class="form">
+          <label for="script">脚本</label>
+          <div class="row"><select id="script"></select><button id="openCards" title="打开 cards 文件夹：在里面新建、修改卡片脚本（自带几个示例）">打开文件夹</button></div>
+          <label for="hgt">高度</label>
+          <div class="row"><div class="step hstep"><button data-hd="-10">−</button><input id="hgt" type="number" step="1"><button data-hd="10">+</button></div><span class="hint" id="hRange"></span></div>
+          <label class="cref">内容</label>
+          <div class="row cref"><button id="cref" title="马上重画桌面上的这张卡片，联网的内容重新获取"></button><span class="hint" id="crefNote"></span></div>
+        </div>
+        <div class="hint">内容由 cards 文件夹里的脚本决定，脚本改好保存后桌面上马上更新；写法见文件夹里的示例</div>
+        <div id="cerrNote" class="note bad"></div>
+        <div id="hNote" class="note bad"></div>
+      </section>
+
+      <section id="showSec" class="wx">
+        <div class="hd"><h2>卡片内容</h2><span id="sizeTag"></span></div>
+        <div class="seg" id="sizes">
+          <button data-s="l" title="逐小时、未来几天、底部的日出日落和更新时间都显示">大卡片</button>
+          <button data-s="m" title="去掉未来几天的预报">中卡片</button>
+          <button data-s="s" title="只留城市、当前天气和指标：去掉逐小时、未来几天和底部一行">小卡片</button>
+        </div>
+        <div class="hint">城市和当前天气总是显示；其余可单独开关，卡片高度随之变化</div>
+        <div class="shows">
+          <span>日期</span><div><label class="ck"><input type="checkbox" data-k="date">公历</label><label class="ck"><input type="checkbox" data-k="week">星期</label><label class="ck"><input type="checkbox" data-k="lunar">农历</label></div>
+          <span>天气</span><div><label class="ck"><input type="checkbox" data-k="hilo">今天最高最低温</label><label class="ck"><input type="checkbox" data-k="src">定位方式</label></div>
+          <span>指标</span><div><label class="ck"><input type="checkbox" data-k="aqi">空气</label><label class="ck"><input type="checkbox" data-k="feel">体感</label><label class="ck"><input type="checkbox" data-k="hum">湿度</label><label class="ck"><input type="checkbox" data-k="wind">风力</label></div>
+          <span>预报</span><div><label class="ck"><input type="checkbox" data-k="hours">今天逐小时</label><label class="ck"><input type="checkbox" data-k="days">未来几天</label></div>
+          <span>底部</span><div><label class="ck"><input type="checkbox" data-k="sun">日出日落</label><label class="ck"><input type="checkbox" data-k="upd">更新时间</label></div>
+        </div>
+        <div id="showNote" class="note bad"></div>
+      </section>
+    </div>
+
+    <div class="col">
+    <section id="posSec">
+      <h2>位置</h2>
+      <div id="thumb"></div>
+      <div class="grid">
+        <button data-p="tl"><i></i>左上</button><button data-p="tc"><i></i>顶部居中</button><button data-p="tr"><i></i>右上</button>
+        <button data-p="bl"><i></i>左下</button><button data-p="bc"><i></i>底部居中</button><button data-p="br"><i></i>右下</button>
+      </div>
+      <div class="offs">
+        <div class="off"><label id="lx">离右边 · px</label><div class="step"><button data-d="-10" data-k="x">−</button><input id="ox" type="number" step="1"><button data-d="10" data-k="x">+</button></div></div>
+        <div class="off"><label id="ly">离上边 · px</label><div class="step"><button data-d="-10" data-k="y">−</button><input id="oy" type="number" step="1" min="0"><button data-d="10" data-k="y">+</button></div></div>
+      </div>
+      <div class="hint drag">拖动预览图里的卡片调位置，靠近其他卡片、边距或中线时自动吸附（按住 Ctrl 或 Alt 不吸附）；选中后方向键微调（Shift 加速）</div>
+      <div id="fitNote" class="note bad"></div>
+    </section>
+
+    <section class="wx">
+      <h2>天气画面</h2>
+      <label class="chk"><input type="checkbox" id="scene"><span>全屏天气画面跟随这张卡片的城市<br><span class="hint" id="sceneHint"></span></span></label>
+      <label class="chk"><input type="checkbox" id="hidden"><span>只显示天气画面，不显示卡片<br><span class="hint">桌面上不画这张卡片，只用它的城市决定这块屏的全屏天气画面（想连天气画面也不要，用底部的「隐藏卡片」）</span></span></label>
+    </section>
+    </div>
+  </div>
+</main>
+<footer>
+  <button id="vis"></button>
+  <button id="del" class="danger">删除卡片</button>
+  <div class="sp"></div>
+  <span id="state"></span>
+  <button id="done" class="primary">完成</button>
+</footer>
+<script>
+(() => {
+  'use strict';
+  const host = window.chrome && window.chrome.webview;
+  const post = m => { if (host) host.postMessage(m); };
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const CLOUD = '<svg class="cloud" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 12.5h7a3 3 0 0 0 .3-5.99A4.5 4.5 0 0 0 3.2 7.6 2.5 2.5 0 0 0 4.5 12.5z"/></svg>';
+  // 睁眼 = 显示卡片；闭眼（一道往下弯的眼线 + 睫毛）= 卡片已隐藏
+  const EYE = '<svg class="eye" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M1.5 8S3.9 3.5 8 3.5 14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2.1"/></svg>';
+  const EYE_OFF = '<svg class="eye" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1.5 5Q8 12 14.5 5M4.75 7.6 3.7 9.7M8 8.5v2.3M11.25 7.6l1.05 2.1"/></svg>';
+  const SCENE_HINT = '每块屏恰好有一张卡片负责画面跟随：勾上它，这块屏上原来负责的卡片就换成这张';
+  const TW = 376, TH = 220;   // 预览图大小（与 #thumb 的 CSS 一致）
+  // 拖动吸附：SNAP 是预览图上的像素（离对齐位置这么近就贴过去）；GAP 卡片间距、MARGIN 默认边距是页面 CSS 像素，以宿主在 fit 里给的为准
+  const SNAP = 6;
+  let GAP = 12, MARGIN = 28;
+
+  let card = null, autoName = '', fit = null;
+  let gen = 0;   // 宿主改过这张卡片的屏（显示器换了编号）的次数：发出去的编辑带上它，宿主据此认出改之前发出、还带着旧编号的编辑
+  let cityMode = false;   // 指定城市（还没选好城市时也是 true，但不发给宿主）
+  let searching = '';
+
+  // ---------------------------------------------------------------- 发给宿主（宿主收到后放得下就马上保存）
+  let draftTm = 0;
+  function sendDraft(now, extra) {
+    clearTimeout(draftTm);
+    if (!card) return;   // init 还没到（刚打开 / 页面重新载入）：没有可发的，init 到了会用宿主的值重画
+    const go = () => { draftTm = 0; post(Object.assign({ t: 'draft', gen, card: payload() }, extra || {})); };
+    if (now) go(); else draftTm = setTimeout(go, 120);
+  }
+  function payload() {
+    const c = Object.assign({}, card);   // 偏移、名称（syncName；组字中是上次确定下来的，不带拼音）在改的时候就已经写进 card
+    if (!cityMode || c.Lat == null) { c.City = null; c.Lat = null; c.Lon = null; }
+    return c;
+  }
+  // 偏移能调到多大（宿主按所选屏的可用区域算）：再大卡片也已经贴边、不会再动。k = 0 水平 / 1 垂直；居中位置的水平偏移可以往左（负数）
+  // 宿主给的是贴左右 / 上下边的上限，只跟屏有关：居中位置减半；换了屏、新结果还没到时先不限
+  function limOf(k) {
+    if (!fresh() || !fit.lim || fit.scr !== card.Screen) return 4000;
+    return k === 0 && (card.Pos || 'tr')[1] === 'c' ? Math.floor(fit.lim[0] / 2) : fit.lim[k];
+  }
+  function clampOff(k, v) {
+    const m = limOf(k);
+    return Math.max(k === 0 && (card.Pos || 'tr')[1] === 'c' ? -m : 0, Math.min(m, v));
+  }
+  // 换卡片 / 新增 / 关窗口之前：把手上的编辑先发给宿主。名称框总是现取（含输入法还没上屏的字）：预览图里点卡片时
+  // switch 先发、名称框后失焦，失焦那份 draft 到宿主时已经换了卡片会被丢弃，所以这里必须带上；内容没变时宿主只回一个 fit，不写盘
+  function flushThen(m) {
+    composing = false;
+    clearTimeout(draftTm); draftTm = 0;
+    if (card) { syncName(); post({ t: 'draft', gen, card: payload() }); }   // init 还没到时没有可发的
+    post(m);
+  }
+
+  // ---------------------------------------------------------------- 页签
+  // 按钮就地更新，只在卡片增删 / 换顺序时才重建：按下页签时名称框失焦会发 draft，宿主回的 fit 可能改了页签名，
+  // 整体重建的话按住的按钮被换掉，松开时 click 落空，这次点击就丢了
+  function renderTabs() {
+    const el = $('tabs'), list = (fit && fit.cards) || [];
+    const ids = list.map(c => c.id).join('\n');
+    if (el.dataset.ids !== ids) {
+      el.dataset.ids = ids;
+      el.innerHTML = list.map(c => '<button class="tab" data-id="' + esc(c.id) + '"></button>').join('');
+    }
+    const btns = el.querySelectorAll('.tab');
+    list.forEach((c, i) => {
+      const b = btns[i], html = (c.off ? EYE_OFF : '') + '<span class="nm">' + esc(c.name) + '</span>' + (c.scene ? CLOUD : '');
+      b.classList.toggle('on', !!card && c.id === card.Id);
+      b.classList.toggle('hid', !!c.hidden);
+      b.classList.toggle('offc', !!c.off);
+      b.title = c.name + (c.custom ? '（自定义卡片）' : '') + (c.off ? '（已隐藏：桌面上不显示' + (c.custom ? '' : '，也不更新天气') + '）' : c.hidden ? '（只显示天气画面：不画卡片，只决定这块屏的天气画面）' : '');   // 名字太长会被截断，悬停看全名
+      if (b._html !== html) { b._html = html; b.innerHTML = html; }   // 跟上次写入的比：innerHTML 读回来会被浏览器规范化（svg 自闭合、引号转义），永远对不上
+    });
+    const n = $('tabNew');
+    n.disabled = !!(fit && !fit.addable);
+    n.title = n.disabled ? fit.addHint || '' : '';
+    tabsChanged();
+  }
+  // 页签多了一排放不下：两头出现箭头（滚到头的那边变灰）；当前那张换了（切换、新增）就把它滚到看得见的地方
+  let tabOn = null;
+  function tabsChanged() {
+    const s = $('tabs'), bar = $('tabbar'), n = $('tabNew');
+    // 按全部页签的总宽度判断，和箭头显不显示无关（箭头一出来页签区变窄，按当时的宽度判断会来回跳）
+    const ovf = s.scrollWidth + n.offsetWidth + 8 > bar.clientWidth;
+    bar.classList.toggle('ovf', ovf);
+    const on = s.querySelector('.tab.on'), id = on ? on.dataset.id : null;
+    if (on && id !== tabOn) {
+      const l = on.offsetLeft, r = l + on.offsetWidth;
+      if (l < s.scrollLeft) s.scrollLeft = Math.max(0, l - 24);
+      else if (r > s.scrollLeft + s.clientWidth) s.scrollLeft = r - s.clientWidth + 24;
+    }
+    tabOn = id;
+    tabArrows();
+  }
+  function tabArrows() {
+    const s = $('tabs');
+    $('tabL').disabled = s.scrollLeft <= 1;
+    $('tabR').disabled = s.scrollLeft + s.clientWidth >= s.scrollWidth - 1;
+  }
+  const tabScroll = d => { const s = $('tabs'); s.scrollBy({ left: d * Math.max(120, s.clientWidth * 0.7), behavior: 'smooth' }); };
+  $('tabL').onclick = () => tabScroll(-1);
+  $('tabR').onclick = () => tabScroll(1);
+  $('tabs').addEventListener('scroll', tabArrows);
+  $('tabs').addEventListener('wheel', e => {   // 竖着滚的滚轮在页签条上换成左右滚（页签放得下、没得滚时不拦）
+    const s = $('tabs');
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || s.scrollWidth <= s.clientWidth) return;
+    e.preventDefault();
+    s.scrollLeft += e.deltaY;
+  }, { passive: false });
+  window.addEventListener('resize', tabsChanged);
+  let adding = false;   // 已经发出「新增」、新卡片的 init 还没到：双击 / 按住 Enter 连发时不再建第二张
+  $('tabs').onclick = e => {
+    const t = e.target.closest('.tab');
+    if (!t || t.classList.contains('on')) return;
+    flushThen({ t: 'switch', id: t.dataset.id });
+  };
+  // 「＋ 新增卡片」：弹出菜单选天气卡片，还是 cards 文件夹里的哪个自定义卡片脚本（放不下的变灰）
+  function openAddMenu() {
+    const m = $('addMenu'), S = (fit && fit.scripts) || [];
+    const wOk = !fit || fit.addWeather !== false;
+    let h = '<button data-w="1"' + (wOk ? '' : ' disabled title="所有屏幕都放不下新的天气卡片了"') + '>天气卡片<span class="hint">一个城市的天气，可以决定这块屏的天气画面</span></button>'
+      + '<div class="sep"></div><div class="mh">自定义卡片 · 内容由 cards 文件夹里的脚本决定</div>';
+    h += S.length ? S.map(s => '<button data-f="' + esc(s.f) + '"' + (s.fits ? '' : ' disabled title="' + (s.autoH ? '这张卡片' : '这么高（' + s.height + ' px）的卡片') + '哪块屏都放不下了"') + '>'
+      + esc(s.name || s.f) + '<span class="hint">' + esc(s.f) + '.js · ' + (s.autoH ? '高度随内容' : '高 ' + s.height + ' px') + '</span></button>').join('')
+      : '<div class="msg">文件夹里还没有卡片脚本</div>';
+    h += '<div class="sep"></div><button data-open="1">打开 cards 文件夹…<span class="hint">放进去的每个 .js 文件就是一种卡片，自带几个示例</span></button>';
+    m.innerHTML = h;
+    m.classList.add('open');
+    const r = $('tabNew').getBoundingClientRect();
+    m.style.top = (r.bottom + 4) + 'px';
+    m.style.left = Math.max(8, Math.min(window.innerWidth - m.offsetWidth - 8, r.left)) + 'px';
+  }
+  const menuOpen = () => $('addMenu').classList.contains('open');
+  const closeAddMenu = () => $('addMenu').classList.remove('open');
+  $('tabNew').onclick = () => { if (menuOpen()) closeAddMenu(); else openAddMenu(); };
+  $('addMenu').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    closeAddMenu();
+    if (b.dataset.open) { post({ t: 'opencards' }); return; }
+    if (adding) return;
+    adding = true; setTimeout(() => { adding = false; }, 3000);   // 宿主没建成（不回 init）时 3 秒后放开
+    flushThen({ t: 'add', script: b.dataset.f || null });
+  };
+  document.addEventListener('mousedown', e => { if (menuOpen() && !e.target.closest('#addMenu, #tabNew')) closeAddMenu(); });
+  window.addEventListener('blur', closeAddMenu);
+  window.addEventListener('resize', closeAddMenu);
+
+  // ---------------------------------------------------------------- 界面
+  function renderCity() {
+    $('mAuto').classList.toggle('on', !cityMode);
+    $('mCity').classList.toggle('on', cityMode);
+    $('mAuto').textContent = autoName ? '自动定位（' + autoName + '）' : '自动定位';
+    $('cityBox').style.display = cityMode ? '' : 'none';
+    const cur = $('cur');
+    if (!cityMode) cur.textContent = '按 IP / 系统位置自动确定城市，换了地方会跟着变';
+    else if (card.Lat != null) cur.innerHTML = '当前：<b>' + esc(card.City || '') + '</b>　' + card.Lat.toFixed(2) + ', ' + card.Lon.toFixed(2);
+    else cur.textContent = '搜索并选择一个城市（选好之前仍按自动定位）';
+  }
+  function renderPos() {
+    const p = card.Pos || 'tr';
+    for (const b of document.querySelectorAll('.grid button')) b.classList.toggle('on', b.dataset.p === p);
+    $('lx').textContent = (p[1] === 'l' ? '离左边' : p[1] === 'r' ? '离右边' : '离中线（正数往右）') + ' · px';
+    $('ly').textContent = (p[0] === 'b' ? '离下边（任务栏上方）' : '离上边') + ' · px';
+    $('ox').min = p[1] === 'c' ? -4000 : 0;
+    // 不占位置的卡片位置调不了：整块变暗，按钮和输入框也禁用（光靠 pointer-events，Tab 键还能进到输入框里改）
+    const off = !!(card.Hidden || card.Off);
+    $('posSec').classList.toggle('off', off);
+    for (const el of document.querySelectorAll('#posSec .grid button, #posSec .offs button, #posSec .offs input')) el.disabled = off;
+    renderShow();   // 卡片内容也跟着隐藏 / 只显示画面变暗
+  }
+  // 卡片内容：键和宿主 CardSpec.ShowKeys / DefaultShow 一致（顺序也一样：宿主整理后按这个顺序存，页面也按它拼，两边好直接比较）
+  const SHOW_KEYS = ['date', 'week', 'lunar', 'hilo', 'src', 'aqi', 'feel', 'hum', 'wind', 'hours', 'days', 'sun', 'upd'];
+  const DEFAULT_SHOW = 'hilo,src,aqi,feel,hum,wind,hours,days,sun,upd';
+  // 大 / 中 / 小只管这几项，日期、指标等其余勾选保持不变
+  const SIZE_KEYS = ['hours', 'days', 'sun', 'upd'];
+  const SIZES = { l: ['hours', 'days', 'sun', 'upd'], m: ['hours', 'sun', 'upd'], s: [] };
+  const showSet = () => new Set((card.Show == null ? DEFAULT_SHOW : card.Show).split(',').filter(Boolean));
+  const setShow = s => { card.Show = SHOW_KEYS.filter(k => s.has(k)).join(','); };
+  const sizeOf = s => Object.keys(SIZES).find(z => SIZE_KEYS.every(k => s.has(k) === SIZES[z].includes(k))) || null;
+  function renderShow() {
+    if (renderCustom()) return;
+    const s = showSet(), z = sizeOf(s), off = !!(card.Hidden || card.Off);
+    $('showSec').classList.toggle('off', off);
+    for (const b of document.querySelectorAll('#sizes button')) { b.classList.toggle('on', b.dataset.s === z); b.disabled = off; }
+    for (const i of document.querySelectorAll('#showSec input[data-k]')) { i.checked = s.has(i.dataset.k); i.disabled = off; }
+    // 卡片大小以宿主算的为准（CardLayout.HeightOf，改了勾选后宿主回的 fit 里就是新的）
+    const h = fresh() && fit.ch ? Math.round(fit.ch) : 0;
+    $('sizeTag').textContent = [z ? '' : '自定义', h ? Math.round(fit.cw) + ' × ' + h : ''].filter(Boolean).join(' · ');
+    // 放不下的提示：这次改的是显示内容（和设置里保存的不一样）就写在这里，否则写在「位置」下面
+    const mine = fresh() && !!fit.saved && fit.saved.show !== card.Show;
+    $('showNote').textContent = mine ? fit.msg || '' : '';
+    $('fitNote').textContent = fresh() && !mine ? fit.msg || '' : '';
+  }
+  // 自定义卡片：脚本下拉框、高度、脚本出错的原因（桌面上不显示它的原因，宿主转来的）。返回是不是自定义卡片
+  let cerr = '';
+  const WARN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M8 1.8 14.6 13.6H1.4z" stroke-linejoin="round"/><path d="M8 6.2v3.6M8 11.6v.3"/></svg>';
+  const hLim = () => [fit && fit.hmin || 64, fit && fit.hmax || 720];
+  let scriptList = null;   // 上次 fit 带来的 cards 文件夹脚本列表；null = 还没收到过
+  // 列表里的哪个脚本：文件名不分大小写（和宿主的 FindScript 一样；settings.json 里手写的 "clock" 就是 Clock.js）
+  const findScript = (S, f) => f == null ? undefined : S.find(s => s.f.toLowerCase() === String(f).toLowerCase());
+  function renderCustom() {
+    const cu = card.Script != null;
+    document.body.classList.toggle('custom', cu);
+    $('name').placeholder = cu ? '卡片名称（留空用脚本名）' : '卡片名称（留空用城市名）';
+    if (!cu) return false;
+    // fit 还没到（刚切卡片、刚改过设置）就用上次的列表：不然还在的脚本会被当成「文件不见了」
+    if (fresh() && fit.scripts) scriptList = fit.scripts;
+    const S = scriptList || [], sel = $('script');
+    const key = JSON.stringify(S.map(s => [s.f, s.name])) + '\n' + card.Script;
+    if (sel.dataset.key !== key) {   // 脚本列表变了才重建（避免打开着时被关掉）
+      sel.dataset.key = key;
+      const opt = (v, t) => '<option value="' + esc(v) + '">' + esc(t) + '</option>';
+      sel.innerHTML = (findScript(S, card.Script) ? '' : opt(card.Script, card.Script + '.js' + (scriptList ? '（文件不见了）' : '')))
+        + S.map(s => opt(s.f, s.name && s.name !== s.f ? s.name + '（' + s.f + '.js）' : s.f + '.js')).join('');
+    }
+    const cur = findScript(S, card.Script);
+    sel.value = cur ? cur.f : card.Script;   // 下拉框的值区分大小写：按列表里的写法选
+    // auto：脚本里写了 autoHeight: true，卡片高度由内容定（桌面上画完量出来的，宿主算进 fit.ch），这里不能调，显示量出来的值
+    // （注意是 autoH：scripts[].auto 是自动取的卡片名）
+    const off = !!card.Off, auto = !!(cur && cur.autoH), [lo, hi] = hLim();
+    const shown = auto && fresh() && fit.ch ? Math.round(fit.ch) : card.Height;
+    if (document.activeElement !== $('hgt')) $('hgt').value = shown;   // 正在输入时不改（打到一半的数字会被换掉）
+    $('hgt').min = lo; $('hgt').max = hi;
+    $('custSec').classList.toggle('off', off);
+    $('custSec').classList.toggle('auto', auto);
+    for (const el of document.querySelectorAll('#custSec .step button, #hgt')) el.disabled = off || auto;
+    $('hRange').textContent = (auto ? '随内容自动调整' : lo + '–' + hi + ' px') + '，宽固定 ' + (fresh() && fit.cw ? Math.round(fit.cw) : 336);
+    $('hTag').textContent = (fresh() && fit.cw ? Math.round(fit.cw) : 336) + ' × ' + (fresh() && fit.ch ? Math.round(fit.ch) : card.Height);
+    // 放不下的提示：这次改的是高度（和设置里保存的不一样）就写在这里，否则写在「位置」下面
+    const mine = fresh() && !!fit.saved && fit.saved.height !== card.Height;
+    $('hNote').textContent = mine ? fit.msg || '' : '';
+    $('fitNote').textContent = fresh() && !mine ? fit.msg || '' : '';
+    const err = fresh() && !off ? cerr : '';
+    $('cerrNote').innerHTML = err ? WARN + '<span>桌面上暂时没有显示这张卡片：脚本出错了。改好脚本保存后会自动重新运行（出错原因也写在日志里）<b>' + esc(err) + '</b></span>' : '';
+    renderRefresh(cur, off);
+    return true;
+  }
+  // 新增自定义卡片时宿主起的名字（Program.NewCard）：s.auto（宿主按脚本里的 name / 文件名截好的），和别的卡片重名加「 2」「 3」…
+  const isAutoName = (n, b) => n === b || (n.startsWith(b + ' ') && /^\d+$/.test(n.slice(b.length + 1)));
+  $('script').onchange = () => {
+    const f = $('script').value, S = (fit && fit.scripts) || [];
+    const was = findScript(S, card.Script), now = findScript(S, f);
+    // 高度、名称还是原来那个脚本建议的：跟着换成新脚本的；改过的保持不动（原来的脚本不在列表里了：不知道它建议的是什么，名称不动）
+    if (was && now && card.Height === was.height) card.Height = now.height;
+    if (was && now && isAutoName(card.Name || '', was.auto)) {
+      const b = now.auto, others = ((fit && fit.cards) || []).filter(c => c.id !== card.Id).map(c => c.name);
+      let n = b;
+      for (let k = 2; others.includes(n); k++) n = b + ' ' + k;
+      card.Name = n; $('name').value = n;
+    }
+    card.Script = f;
+    cerr = '';   // 新脚本跑起来怎么样，等桌面那边报
+    renderCustom(); sendDraft(true);
+  };
+  $('openCards').onclick = () => post({ t: 'opencards' });
+
+  // 「刷新」按钮（联网的脚本才有，字由脚本的 refreshButton 定）：桌面上的这张卡片马上重画一轮、联网的内容重新取。
+  // 那一轮画完（或出错）宿主转回 refreshed；45 秒还没回（脚本一轮最多 40 秒）就不等了
+  const SPIN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.6 8.6A5.6 5.6 0 1 1 11.9 4"/><path d="M12.4 1.4v3h-3"/></svg>';
+  let refreshing = '', refTm = 0, refNoteTm = 0;
+  function renderRefresh(cur, off) {
+    const label = cur && cur.btn, b = $('cref');
+    for (const el of document.querySelectorAll('.cref')) el.style.display = label ? '' : 'none';
+    if (!label) return;
+    if (b.dataset.label !== label) { b.dataset.label = label; b.innerHTML = SPIN + '<span>' + esc(label) + '</span>'; }
+    b.disabled = off;
+    b.classList.toggle('busy', refreshing === card.Id);
+  }
+  function refreshNote(text, bad, ms) {
+    clearTimeout(refNoteTm); refNoteTm = 0;
+    const n = $('crefNote');
+    n.textContent = text; n.title = bad ? text : ''; n.classList.toggle('bad', !!bad);
+    if (ms) refNoteTm = setTimeout(() => { refNoteTm = 0; n.textContent = ''; n.title = ''; }, ms);
+  }
+  function refreshEnd(err) {
+    refreshing = ''; clearTimeout(refTm); refTm = 0;
+    // 卡片脚本的错误带着「xxx.js：」开头（下面的出错提示里有完整的）：这里只写原因
+    if (err) refreshNote('没有刷新成功：' + String(err).replace(/^[^：\n]*\.js：/, ''), true, 0);
+    else refreshNote('已刷新', false, 3000);
+    renderCustom();
+  }
+  $('cref').onclick = () => {
+    if (refreshing || card.Off) return;
+    refreshing = card.Id;
+    refreshNote('', false, 0);
+    // 等多久：刷新可能排在正在画的那一轮后面，两轮的 data() 各最多 40 秒（cards.js 的 TICK_MAX），都会回话。
+    // 比这短的话，超时后再点一次会把上一次迟到的结果当成这一次的
+    refTm = setTimeout(() => refreshEnd('桌面那边没有回应'), 90000);
+    post({ t: 'crefresh' });
+    renderCustom();
+  };
+  const setHeight = v => { const [lo, hi] = hLim(); card.Height = Math.max(lo, Math.min(hi, v)); };
+  for (const b of document.querySelectorAll('#custSec .step button'))
+    b.onclick = () => {
+      setHeight((Math.round(Number($('hgt').value)) || card.Height || 160) + Number(b.dataset.hd));
+      $('hgt').value = card.Height;
+      renderCustom(); sendDraft(false);
+    };
+  $('hgt').addEventListener('input', () => {
+    // 清空、写了一半（比如要写 150 先打的 1、15）：先不动，失焦时显示回实际生效的值
+    const n = Math.round(Number($('hgt').value));
+    if ($('hgt').value === '' || !isFinite(n) || n < hLim()[0]) return;
+    setHeight(n); sendDraft(false);
+  });
+  $('hgt').addEventListener('blur', () => { $('hgt').value = card.Height; renderCustom(); });
+
+  // 隐藏 / 显示按钮、顶部说明（默认卡片不能隐藏，和不能删除一样）
+  function renderVis() {
+    const v = $('vis'), off = !!card.Off;
+    v.style.visibility = card.Id === 'default' ? 'hidden' : '';
+    v.innerHTML = off ? EYE + '显示卡片' : EYE_OFF + '隐藏卡片';
+    v.title = off ? '重新显示在桌面上，并更新它的天气' : '暂时把这张卡片收起来（不用删除）：不显示、不占位置、不更新天气，随时可以再显示';
+    $('offNote').innerHTML = off ? EYE_OFF + '<span>这张卡片已隐藏：桌面上不显示、不占位置，也不更新它的天气。点底部「显示卡片」恢复，显示后会自动更新天气。</span>' : '';
+    $('hidden').disabled = off;
+  }
+  function renderOffsets() { $('ox').value = card.OffsetX; $('oy').value = card.OffsetY; }
+  function renderScene() {
+    // 画面跟随以宿主为准（换屏、删卡片、隐藏卡片都会让它自动转移）；转移不了的打勾 / 不勾并禁用
+    $('hidden').checked = !!card.Hidden;
+    if (!fresh()) return;
+    card.Scene = !!fit.scene;
+    $('scene').checked = card.Scene;
+    $('scene').disabled = !!fit.sceneLock;
+    $('sceneHint').textContent = fit.sceneHint || SCENE_HINT;
+  }
+
+  let screensKey = '';
+  const fresh = () => !!(fit && card && fit.id === card.Id);   // fit 是不是当前这张卡片的（切换后新的 fit 还没到时不是）
+  function renderFit() {
+    if (!fresh()) return;
+    renderTabs();
+    // 屏幕下拉框：内容变了才重建（避免打开着时被关掉）
+    const key = JSON.stringify(fit.screens);
+    const sel = $('screen');
+    if (key !== screensKey) {
+      screensKey = key;
+      sel.innerHTML = fit.screens.map(s => '<option value="' + esc(s.id) + '">' + esc(s.label) + '</option>').join('');
+    }
+    sel.value = card.Screen;
+    if (sel.value !== card.Screen) {
+      // 新编号还没出现在下拉里（宿主刚改了屏、新的 fit 还没到）：补一个临时项，别让下拉看起来像在别的屏上。已有就不重复补（连续两次换号）
+      let o = Array.prototype.find.call(sel.options, x => x.value === card.Screen);
+      if (!o) { o = document.createElement('option'); o.value = card.Screen; o.textContent = '显示器（编号刚变，正在刷新）'; sel.appendChild(o); }
+      sel.value = card.Screen;
+    }
+    $('scrNote').textContent = fit.warn || '';
+    if (!dragging) renderThumb();   // 正在拖：别把手里的框换掉，松手后会按新结果重画
+    renderScene();
+    renderShow();   // 卡片大小、放不下的提示（写在「卡片内容」还是「位置」下面）
+    renderState();
+  }
+  function renderThumb() {
+    const th = $('thumb'), t = fit && fit.thumb;
+    if (!t) { th.innerHTML = '<div class="none">这块显示器现在没有连接</div>'; return; }
+    const k = Math.min(TW / t.w, TH / t.h), W = t.w * k, H = t.h * k, ox = (TW - W) / 2, oy = (TH - H) / 2;
+    const px = v => (v * k).toFixed(1) + 'px';
+    let h = '<div class="scr" style="left:' + ox.toFixed(1) + 'px;top:' + oy.toFixed(1) + 'px;width:' + W.toFixed(1) + 'px;height:' + H.toFixed(1) + 'px">';
+    const [wx, wy, ww, wh] = t.work;   // 工作区以外（任务栏）画暗一点
+    if (wy > 0.5) h += '<div class="tb" style="left:0;top:0;right:0;height:' + px(wy) + '"></div>';
+    if (wy + wh < t.h - 0.5) h += '<div class="tb" style="left:0;bottom:0;right:0;height:' + px(t.h - wy - wh) + '"></div>';
+    if (wx > 0.5) h += '<div class="tb" style="left:0;top:0;bottom:0;width:' + px(wx) + '"></div>';
+    if (wx + ww < t.w - 0.5) h += '<div class="tb" style="right:0;top:0;bottom:0;width:' + px(t.w - wx - ww) + '"></div>';
+    // 隐藏的卡片（off）：虚线框 + 闭眼，宿主把它们排在前面（被正常的卡片盖住）；
+    // 正在编辑的这张隐藏卡片例外，画在最上面——放不下时它画在期望的位置，会和别的卡片叠在一起，被盖住就看不出来了
+    const meOff = t.boxes.filter(b => b.me && b.off);
+    for (const b of t.boxes.filter(b => !(b.me && b.off)).concat(meOff))
+      h += '<div class="box ' + (b.me ? 'me' : 'others') + (b.bad ? ' bad' : '') + (b.off ? ' ghost' : '') + '" data-id="' + esc(b.id) + '"'
+        + ' style="left:' + px(b.x) + ';top:' + px(b.y) + ';width:' + px(b.w) + ';height:' + px(b.h) + '"'
+        + (b.off ? ' title="已隐藏：' + esc(b.name) + (b.bad ? '（现在重新显示会放不下）' : '') + '"' : '') + '>'
+        + (b.off ? EYE_OFF : b.scene ? CLOUD : '') + esc(b.name) + '</div>';
+    const meBad = t.boxes.some(b => b.me && b.off && b.bad);
+    h += '<div class="guides"></div></div><div class="cap">'
+      + (card.Off ? (meBad ? '已隐藏；现在这块屏放不下它，显示后要换个位置' : '这张卡片已隐藏，不占位置') : card.Hidden ? '这张卡片只显示天气画面，不画出来、不占位置' : esc(t.name) + ' · ' + Math.round(t.w) + '×' + Math.round(t.h) + '（缩放后）') + '</div>';
+    th.innerHTML = h;
+    bindThumb(k, t);
+  }
+
+  // 拖动吸附：卡片左上角 (x, y)、大小 w × h（页面 CSS 像素）。x、y 各自找最近的对齐位置，离得够近（预览图上 SNAP 像素以内）就贴过去：
+  //  · 其他卡片的左边 / 右边 / 中线对齐，顶边 / 底边 / 中线对齐；
+  //  · 左右 / 上下挨着它（中间留 GAP，和桌面布局的间距一样，正好不会被推开）——只在另一个方向上和它有交叠时才算；
+  //  · 工作区的默认边距（MARGIN）、水平中线（顶部 / 底部居中时偏移正好是 0）。
+  // 返回贴好的位置和这次对上的候选（画对齐线用）。候选：[左边 / 顶边要到的位置, 对齐线位置, 对齐到的卡片 Id]
+  function snapTo(x, y, w, h, t, k) {
+    const lim = SNAP / k, [wx, wy, ww, wh] = t.work;
+    const others = t.boxes.filter(o => !o.me && !o.off);   // 隐藏的卡片不在桌面上，不往它上面对
+    // 贴过去会出工作区的不要（拖动本身不让卡片出工作区：偏移从工作区边缘算，贴到任务栏上松手会被拉回来，就对不齐了）
+    const near = (v, cs, min, max) => {
+      let best = null;
+      for (const c of cs) if (c[0] > min - 0.5 && c[0] < max + 0.5 && Math.abs(c[0] - v) <= lim && (!best || Math.abs(c[0] - v) < Math.abs(best[0] - v))) best = c;
+      return best;
+    };
+    // 先定 y，再按定好的 y 找 x：挨着的候选只在另一个方向上有交叠时才算，y 贴过去后交叠关系可能变了
+    // （如 y 贴到和旁边那张顶边对齐，x 原本离它不到 GAP——要按贴好的 y 给出"挨着它"的 x，不然松手后会被桌面布局推开）
+    const ys = [];
+    for (const o of others) {
+      ys.push([o.y, o.y, o.id], [o.y + o.h - h, o.y + o.h, o.id], [o.y + (o.h - h) / 2, o.y + o.h / 2, o.id]);
+      if (x < o.x + o.w + GAP && x + w > o.x - GAP) ys.push([o.y + o.h + GAP, o.y + o.h + GAP / 2, o.id], [o.y - GAP - h, o.y - GAP / 2, o.id]);
+    }
+    ys.push([wy + MARGIN, wy + MARGIN], [wy + wh - MARGIN - h, wy + wh - MARGIN]);
+    const by = near(y, ys, wy, wy + wh - h);
+    if (by) y = by[0];
+    const xs = [];
+    for (const o of others) {
+      xs.push([o.x, o.x, o.id], [o.x + o.w - w, o.x + o.w, o.id], [o.x + (o.w - w) / 2, o.x + o.w / 2, o.id]);
+      if (y < o.y + o.h + GAP && y + h > o.y - GAP) xs.push([o.x + o.w + GAP, o.x + o.w + GAP / 2, o.id], [o.x - GAP - w, o.x - GAP / 2, o.id]);
+    }
+    xs.push([wx + MARGIN, wx + MARGIN], [wx + ww - MARGIN - w, wx + ww - MARGIN], [wx + (ww - w) / 2, wx + ww / 2]);
+    const bx = near(x, xs, wx, wx + ww - w);
+    if (bx) x = bx[0];
+    // 对上一个之后，同一位置上重合的其他候选也算（如同时和两张卡片左对齐）：线都画出来
+    return { x, y, hx: bx ? xs.filter(c => Math.abs(c[0] - x) < 0.5) : [], hy: by ? ys.filter(c => Math.abs(c[0] - y) < 0.5) : [] };
+  }
+
+  // 预览图交互：拖动当前卡片改偏移（换到最近的角，靠近其他卡片时吸附对齐）；点其他卡片切换编辑
+  let dragging = false;
+  const thumbGeo = () => { const t = fit && fit.thumb; return t ? [t.w, t.h].concat(t.work).join(',') : ''; };
+  function bindThumb(k, t) {
+    $('thumb').onmousedown = e => {
+      const box = e.target.closest('.box');
+      if (e.button !== 0 || !box || !fresh()) return;   // 只认左键：右键 / 中键不拖动、不切换
+      if (!box.classList.contains('me')) {
+        if (box.dataset.id) { keepArmed = true; flushThen({ t: 'switch', id: box.dataset.id }); }   // 在预览图里选中的：切过去后方向键直接能微调它
+        return;
+      }
+      const me = t.boxes.find(b => b.me);
+      if (card.Off || !me) return;   // 隐藏的卡片：位置要显示出来后才能调
+      e.preventDefault();
+      const el = box, scr = $('thumb').querySelector('.scr'), guides = scr.querySelector('.guides'), rect = scr.getBoundingClientRect();
+      const cw = me.w, ch = me.h;   // 卡片大小（页面 CSS 像素）
+      const px = v => (v * k).toFixed(1) + 'px';
+      // 记下按下时抓在框里的位置（框跟着这点走，不跳到鼠标正中）；移动超过几像素才算拖动——点一下是为了用方向键微调，抖 1、2px 不能把卡片挪走
+      const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+      const ax = Math.max(0, Math.min(cw, sx / k - me.x)), ay = Math.max(0, Math.min(ch, sy / k - me.y));   // 抓的位置，CSS 像素
+      let moved = false, pos = null;   // pos：拖到的位置（页面 CSS 像素，吸附后的）
+      const mine = card;   // 按住期间宿主可能发来 init 换了卡片（外部改了设置、命令行 card 卡片Id）：那时松手不能把这次拖动写到新卡片上
+      const geo = thumbGeo();   // 按住期间屏幕 / 工作区变了（任务栏自动隐藏、改分辨率）：k、work 都是旧的，按它们算偏移会落到别处，这次拖动作废
+      dragging = true;
+      el.classList.add('drag');
+      const showGuides = s => {
+        const ids = new Set(s.hx.concat(s.hy).map(c => c[2]).filter(Boolean));
+        for (const b of scr.querySelectorAll('.box.others')) b.classList.toggle('snap', ids.has(b.dataset.id));
+        const lines = (cs, cls, side) => Array.from(new Set(cs.map(c => px(c[1])))).map(v => '<div class="guide ' + cls + '" style="' + side + ':' + v + '"></div>').join('');
+        guides.innerHTML = lines(s.hx, 'v', 'left') + lines(s.hy, 'h', 'top');
+      };
+      const end = () => {
+        document.removeEventListener('mousemove', mv);
+        document.removeEventListener('mouseup', up);
+        el.classList.remove('drag');
+        showGuides({ hx: [], hy: [] });
+        dragging = false;
+      };
+      const mv = ev => {
+        // 左键已经不按着了（拖动中按 Win 键、Alt+Tab 被抢走捕获，松开那一下没送到页面）：这次拖动作废，别让框一直跟着鼠标
+        if (!(ev.buttons & 1)) { end(); renderThumb(); return; }
+        const x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+        if (!moved && Math.abs(x - sx) < 4 && Math.abs(y - sy) < 4) return;
+        moved = true;
+        // 拖动中只显示一个跟着鼠标的框（不出工作区，任务栏上放不了），靠近对齐位置时贴过去；松手时按象限换锚点 + 算偏移
+        const [wx, wy, ww, wh] = t.work;
+        const fx = Math.max(wx, Math.min(wx + ww - cw, x / k - ax)), fy = Math.max(wy, Math.min(wy + wh - ch, y / k - ay));
+        const s = ev.ctrlKey || ev.altKey ? { x: fx, y: fy, hx: [], hy: [] } : snapTo(fx, fy, cw, ch, t, k);
+        pos = { x: s.x, y: s.y };
+        el.style.left = px(pos.x);
+        el.style.top = px(pos.y);
+        showGuides(s);
+      };
+      const up = ev => {
+        if (ev.button !== 0) return;   // 拖动中按了又松开右键 / 中键：左键还按着，接着拖
+        end();
+        if (!moved || !pos || card !== mine || thumbGeo() !== geo) { renderThumb(); return; }   // 按住期间可能来过新的布局结果
+        // 按卡片中心落在工作区的哪一块定锚点，偏移 = 锚定边到工作区边缘的距离（都是页面 CSS 像素：吸附到的位置原样换算，不经过预览图像素）
+        const [wx, wy, ww, wh] = t.work;
+        const x = pos.x, y = pos.y;
+        const mx = x + cw / 2, my = y + ch / 2;
+        const p = (my < wy + wh / 2 ? 't' : 'b') + (mx < wx + ww / 3 ? 'l' : mx > wx + ww * 2 / 3 ? 'r' : 'c');
+        card.Pos = p;
+        card.OffsetX = Math.round(p[1] === 'l' ? Math.max(0, x - wx) : p[1] === 'r' ? Math.max(0, wx + ww - x - cw) : mx - (wx + ww / 2));
+        card.OffsetY = Math.round(Math.max(0, p[0] === 't' ? y - wy : wy + wh - y - ch));
+        renderPos(); renderOffsets(); sendDraft(true);
+      };
+      document.addEventListener('mousemove', mv);
+      document.addEventListener('mouseup', up);
+    };
+  }
+  // 底部状态：放得下 = 已自动保存；放不下 = 只是预览，没有保存。
+  // fit 还是别的卡片的（刚切换、新的没到）：先空着，别说“已保存”——摆放结果是不是成立并不知道
+  function renderState() {
+    const st = $('state');
+    if (!fresh()) { st.className = ''; st.textContent = ''; }
+    else {
+      st.className = fit.ok ? '' : 'bad';
+      st.textContent = fit.ok ? '改动已自动保存' : '这样摆放不下，没有保存（换卡片或关闭窗口时还原）';
+    }
+    $('del').style.visibility = card && card.Id === 'default' ? 'hidden' : '';
+  }
+  function renderAll() {
+    $('name').value = card.Name || '';
+    renderCity(); renderPos(); renderVis(); renderOffsets(); renderFit();   // fit 是这张的：renderFit 里已经画了底部状态
+    // 换了卡片、新卡片的 fit 还没到：底部状态先空着；画面跟随勾选框显示的还是上一张的状态，先禁用（fit 到了 renderScene 会按宿主的值重设）
+    if (!fresh()) { renderState(); $('scene').disabled = true; }
+  }
+
+  // ---------------------------------------------------------------- 城市
+  $('mAuto').onclick = () => { if (!cityMode) return; cityMode = false; renderCity(); sendDraft(true); };
+  $('mCity').onclick = () => {
+    if (cityMode) return;
+    cityMode = true; renderCity();
+    if (card.Lat != null) sendDraft(true); else $('q').focus();
+  };
+  // 输入法组字期间（拼音还没选词）不发：否则 "bei"、"beijing" 这些中间值会被当成名称保存，桌面和设置文件里先变成拼音
+  let composing = false;
+  $('name').addEventListener('compositionstart', () => { composing = true; });
+  const syncName = () => { if (card) card.Name = $('name').value.trim() || null; };
+  $('name').addEventListener('compositionend', () => { composing = false; syncName(); sendDraft(false); });
+  $('name').addEventListener('input', e => { if (!e.isComposing && !composing) { syncName(); sendDraft(false); } });
+  $('name').addEventListener('blur', () => { composing = false; syncName(); sendDraft(true); });
+  function search() {
+    const q = $('q').value.trim();
+    if (!q) return;
+    searching = q;
+    $('results').innerHTML = '<div class="msg">正在搜索…</div>';
+    post({ t: 'search', q });
+  }
+  $('go').onclick = search;
+  $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); search(); } });
+  // 搜索结果是弹出的列表：点别处收起（还在搜的也作废，结果回来时不再弹出）
+  document.addEventListener('mousedown', e => {
+    if (e.target.closest('#cityBox') || !($('results').innerHTML || searching)) return;
+    $('results').innerHTML = ''; searching = '';
+  });
+  function onSearch(m) {
+    if (m.q !== searching) return;
+    const r = $('results');
+    if (m.error) { r.innerHTML = '<div class="msg">搜索失败：' + esc(m.error) + '</div>'; return; }
+    if (!m.items || !m.items.length) { r.innerHTML = '<div class="msg">没有找到「' + esc(m.q) + '」，换个写法试试：中文、拼音或英文都行，外国城市用英文名更容易搜到（如 Seoul）</div>'; return; }
+    r.innerHTML = m.items.map((it, i) => '<div class="it" data-i="' + i + '"><b>' + esc(it.name) + '</b><span class="hint">' + esc(it.detail) + '</span></div>').join('')
+      + '<div class="src">地名数据：© OpenStreetMap 贡献者、GeoNames</div>';
+    r.onclick = e => {
+      const el = e.target.closest('.it');
+      if (!el) return;
+      const it = m.items[+el.dataset.i];
+      card.City = it.name; card.Lat = it.lat; card.Lon = it.lon;
+      r.innerHTML = ''; $('q').value = '';
+      renderCity(); sendDraft(true);
+    };
+  }
+
+  // ---------------------------------------------------------------- 屏幕 / 位置
+  $('screen').onchange = () => { card.Screen = $('screen').value; sendDraft(true); };
+  $('identify').onclick = () => post({ t: 'identify' });
+  for (const b of document.querySelectorAll('.grid button'))
+    b.onclick = () => {
+      const p = b.dataset.p, was = card.Pos || 'tr';
+      if (p === was) return;
+      // 换到居中：水平偏移归零；从居中换到两侧：负数偏移没有意义，回到默认边距
+      if (p[1] === 'c' && was[1] !== 'c') card.OffsetX = 0;
+      else if (p[1] !== 'c' && (was[1] === 'c' || card.OffsetX < 0)) card.OffsetX = MARGIN;
+      card.Pos = p;
+      renderPos(); renderOffsets(); sendDraft(true);
+    };
+  for (const b of document.querySelectorAll('#posSec .step button'))
+    b.onclick = () => {
+      const k = b.dataset.k === 'x' ? 0 : 1, inp = $(k === 0 ? 'ox' : 'oy');
+      const v = clampOff(k, (Math.round(Number(inp.value)) || 0) + Number(b.dataset.d));
+      inp.value = v;
+      if (k === 0) card.OffsetX = v; else card.OffsetY = v;
+      sendDraft(false);
+    };
+  for (const id of ['ox', 'oy'])
+    $(id).addEventListener('input', () => {
+      // 清空、写了非数字：先不动，失焦时显示回实际生效的值
+      const n = Math.round(Number($(id).value));
+      if ($(id).value === '' || !isFinite(n)) return;
+      if (id === 'ox') card.OffsetX = clampOff(0, n); else card.OffsetY = clampOff(1, n);
+      sendDraft(false);
+    });
+  for (const id of ['ox', 'oy']) $(id).addEventListener('blur', renderOffsets);   // 清空或超范围：回到实际生效的值
+
+  // 选中卡片后（点过预览图），方向键微调偏移
+  let armed = false, keepArmed = false;   // keepArmed：在预览图里点别的卡片切换，新卡片的 init 到了也保持 armed
+  document.addEventListener('mousedown', e => {
+    // 只认左键；预览图上的右键 / 中键什么都不做（也不让焦点离开名称框，免得失焦把没上屏的拼音交上去）
+    if (e.button !== 0) { if (e.target.closest('#thumb')) e.preventDefault(); return; }
+    armed = !!e.target.closest('#thumb');
+    // 拖框时按下被 preventDefault，焦点不会自己离开刚才的按钮 / 输入框：让出来，方向键才落到页面上
+    if (armed && document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  });
+  document.addEventListener('keydown', e => {
+    if (!armed || !card || card.Hidden || card.Off || e.target !== document.body) return;   // 焦点在按钮、页签、输入框上（如按 Tab 挪过去）时不微调
+    const step = e.shiftKey ? 10 : 1;
+    const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+    const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+    if (!dx && !dy) return;
+    e.preventDefault();
+    const p = card.Pos || 'tr';
+    if (dx) {
+      // 水平方向键按"卡片往哪边挪"换算成偏移：左/右锚点是离边距离（往里为正），居中是离中线偏移（往右为正）
+      card.OffsetX = clampOff(0, card.OffsetX + (p[1] === 'r' ? -dx : dx));
+    }
+    if (dy) card.OffsetY = clampOff(1, card.OffsetY + (p[0] === 't' ? dy : -dy));
+    renderOffsets(); sendDraft(false);
+  });
+
+  // ---------------------------------------------------------------- 天气画面
+  // 画面跟随只在点勾选框时发给宿主（带 scene 字段），其余时候以宿主为准
+  $('scene').onchange = () => sendDraft(true, { scene: $('scene').checked });
+  // 隐藏 / 只显示画面的卡片不占位置，总能保存：现在这个位置 / 这么高放不下（没保存）的话，先换回设置里保存的位置和显示内容——
+  // 没保存的改动作废（和换卡片、关窗口一样），不然放不下的位置、内容会跟着存下来。屏不换回：不占位置的卡片放在哪块屏都合法。
+  // 按"和保存的不一样"判断，不看 fit.ok：刚挪过（方向键防抖中、拖完松手）宿主还没判定时 fit.ok 还是上一次的结果
+  const dropUnsaved = () => {
+    const s = fresh() && fit.saved;
+    if (!s || (s.pos === card.Pos && s.x === card.OffsetX && s.y === card.OffsetY && s.show === card.Show && s.height === card.Height)) return;
+    card.Pos = s.pos; card.OffsetX = s.x; card.OffsetY = s.y; card.Show = s.show; card.Height = s.height;
+    renderOffsets();
+  };
+  $('hidden').onchange = () => {
+    card.Hidden = $('hidden').checked;
+    if (card.Hidden) dropUnsaved();
+    renderPos(); sendDraft(true);
+  };
+
+  // ---------------------------------------------------------------- 卡片内容
+  // 大 / 中 / 小：只改逐小时、未来几天、底部一行；单项勾选。都是马上发给宿主（放得下就保存，放不下标红、不保存）
+  for (const b of document.querySelectorAll('#sizes button'))
+    b.onclick = () => {
+      const s = showSet(), want = SIZES[b.dataset.s];
+      for (const k of SIZE_KEYS) { if (want.includes(k)) s.add(k); else s.delete(k); }
+      setShow(s); renderShow(); sendDraft(true);
+    };
+  for (const i of document.querySelectorAll('#showSec input[data-k]'))
+    i.onchange = () => {
+      const s = showSet();
+      if (i.checked) s.add(i.dataset.k); else s.delete(i.dataset.k);
+      setShow(s); renderShow(); sendDraft(true);
+    };
+
+  // ---------------------------------------------------------------- 底部按钮
+  // 隐藏 / 显示：发给宿主马上生效（隐藏总能保存；重新显示时放不下就和挪位置一样标红、不保存）
+  $('vis').onclick = () => {
+    if (card.Id === 'default') return;
+    card.Off = !card.Off;
+    if (card.Off) dropUnsaved();
+    renderPos(); renderVis(); sendDraft(true);   // 预览图、页签、画面跟随等宿主回的 fit 到了再按新状态重画
+  };
+  $('done').onclick = () => flushThen({ t: 'close' });
+  let delArm = 0;
+  $('del').onclick = () => {
+    if (!delArm) { $('del').textContent = '确认删除？'; delArm = setTimeout(() => { delArm = 0; $('del').textContent = '删除卡片'; }, 3000); return; }
+    clearTimeout(delArm); delArm = 0;
+    post({ t: 'delete' });
+  };
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || e.isComposing) return;
+    if (menuOpen()) { closeAddMenu(); return; }
+    if (e.target.id === 'q' && ($('q').value || $('results').innerHTML)) { $('q').value = ''; $('results').innerHTML = ''; searching = ''; return; }
+    flushThen({ t: 'close' });
+  });
+  // 只给能打字的框留右键菜单（剪切 / 复制 / 粘贴）；别处（含勾选框）弹的是整页菜单，有「重新加载」「另存为」「打印」
+  document.addEventListener('contextmenu', e => { const t = e.target; if (!(t.tagName === 'INPUT' && /^(text|search|number)$/.test(t.type))) e.preventDefault(); });
+
+  // ---------------------------------------------------------------- 宿主消息
+  // init 还没到（刚打开、渲染进程崩溃后重新载入）：页面上的操作一律拦下——各处理函数都要读写 card，勾选框也别先变了样
+  for (const type of ['click', 'change', 'input'])
+    document.addEventListener(type, e => { if (!card) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  if (host) host.addEventListener('message', ev => {
+    const m = ev.data;
+    if (!m || !m.t) return;
+    if (m.t === 'init') {
+      clearTimeout(draftTm); draftTm = 0;
+      composing = false;   // 组字中途被换掉名称框的值不一定有 compositionend：不复位的话之后打的字一直发不出去
+      card = m.card; autoName = m.autoName || ''; gen = m.gen || 0; cerr = ''; closeAddMenu();
+      $('results').innerHTML = ''; $('q').value = ''; searching = ''; armed = keepArmed; keepArmed = false; adding = false;
+      clearTimeout(delArm); delArm = 0; $('del').textContent = '删除卡片';
+      refreshing = ''; clearTimeout(refTm); refTm = 0; refreshNote('', false, 0);   // 换了卡片：上一张的刷新结果不显示了
+      cityMode = card.Lat != null && card.Lon != null;
+      renderAll();
+      // 新的 fit 还没到：别按旧 fit 的卡片列表重画页签（被删的卡片会闪回来），只把高亮挪过去，列表等新 fit 到了再画
+      if (!fresh()) { for (const t of document.querySelectorAll('#tabs .tab')) t.classList.toggle('on', t.dataset.id === card.Id); tabsChanged(); }
+    } else if (m.t === 'autoname') {
+      autoName = m.name || ''; renderCity();   // 自动定位有结果了（打开设置窗口时可能还没定下来）
+    } else if (m.t === 'screen') {
+      // 显示器换了编号，宿主把这张卡片挪到了新编号：只改屏，正在输入、搜索的内容都不动
+      gen = m.gen;
+      if (card && card.Id === m.id) { card.Screen = m.screen; renderFit(); }
+    } else if (m.t === 'fit') {
+      fit = m;
+      if (m.gap != null) GAP = m.gap;
+      if (m.margin != null) MARGIN = m.margin;
+      if (card && m.id === card.Id) cerr = m.cerr || '';
+      if (card) renderFit();
+    } else if (m.t === 'cerr') {
+      // 桌面上那张自定义卡片出错了 / 好了（宿主转来的）
+      if (card && m.id === card.Id) { cerr = m.err || ''; renderCustom(); }
+    } else if (m.t === 'refreshed') {
+      if (card && refreshing && m.id === refreshing) refreshEnd(m.err);   // 点了「刷新」的那一轮画完了 / 出错了
+    }
+    else if (m.t === 'search') onSearch(m);
+    else if (m.t === 'flush') flushThen({ t: 'close' });   // 点了标题栏 × 等：把还没发出去的编辑交上去再关
+    // 卡片和布局结果都到了、页面画好第一帧再告诉宿主：窗口这时才现身（PageWindow 打开时先隐身），不先露一个空窗口
+    if (!painted && card && fit) { painted = true; requestAnimationFrame(() => requestAnimationFrame(() => post({ t: 'painted' }))); }
+  });
+  let painted = false;
+  post({ t: 'ready' });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+# Translation template for the Weather Wallpaper Plasma 6 plugin.
+# Copyright (C) 2026 WeatherWallpaper contributors
+# This file is distributed under the same license as the package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: plasma6-wallpaper-weather 0.2.0\n"
+"Report-Msgid-Bugs-To: https://github.com/kegechen/WeatherWallpaper/issues\n"
+"POT-Creation-Date: 2026-11-26 00:00+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Changes take effect after you click Apply. If both city and coordinates are empty, the location is detected by IP; weather data comes from Open-Meteo."
+msgstr ""
+
+msgid "Location"
+msgstr ""
+
+msgid "City"
+msgstr ""
+
+msgid "e.g. Beijing; leave empty to locate by IP"
+msgstr ""
+
+msgid "Coordinates"
+msgstr ""
+
+msgid "Latitude, e.g. 39.90"
+msgstr ""
+
+msgid "Longitude, e.g. 116.40"
+msgstr ""
+
+msgid "Appearance"
+msgstr ""
+
+msgid "Backdrop"
+msgstr ""
+
+msgid "Image path or URL; leave empty for none"
+msgstr ""
+
+msgid "Choose…"
+msgstr ""
+
+msgid "Clear"
+msgstr ""
+
+msgid "Minimal mode: show only the backdrop and the card, and play a short animation when the weather changes (pick a backdrop first)"
+msgstr ""
+
+msgid "Sky opacity"
+msgstr ""
+
+msgid "Cloud opacity"
+msgstr ""
+
+msgid "Bottom panel height"
+msgstr ""
+
+msgid "Card"
+msgstr ""
+
+msgid "Show weather card"
+msgstr ""
+
+msgid "Show items"
+msgstr ""
+
+msgid "Hide items"
+msgstr ""
+
+msgid "Removed from the shown items, e.g. hours"
+msgstr ""
+
+msgid "Card position"
+msgstr ""
+
+msgid "Top left"
+msgstr ""
+
+msgid "Top center"
+msgstr ""
+
+msgid "Top right"
+msgstr ""
+
+msgid "Bottom left"
+msgstr ""
+
+msgid "Bottom center"
+msgstr ""
+
+msgid "Bottom right"
+msgstr ""
+
+msgid "Card margins"
+msgstr ""
+
+msgid "X / Y pixels"
+msgstr ""
+
+msgid "Other"
+msgstr ""
+
+msgid "Festive decorations and Easter eggs (lanterns, fireworks, snowman, meteors…)"
+msgstr ""
+
+msgid "Frame rate"
+msgstr ""
+
+msgid "Refresh interval (minutes)"
+msgstr ""
+
+msgid "Playback duration (seconds)"
+msgstr ""
+
+msgid "Effect preview"
+msgstr ""
+
+msgid "Live weather"
+msgstr ""
+
+msgid "Clear sky"
+msgstr ""
+
+msgid "Sunrise"
+msgstr ""
+
+msgid "Sunset"
+msgstr ""
+
+msgid "Night"
+msgstr ""
+
+msgid "Partly cloudy"
+msgstr ""
+
+msgid "Overcast"
+msgstr ""
+
+msgid "Fog"
+msgstr ""
+
+msgid "Drizzle"
+msgstr ""
+
+msgid "Rain"
+msgstr ""
+
+msgid "Heavy rain"
+msgstr ""
+
+msgid "Thunderstorm"
+msgstr ""
+
+msgid "Snow"
+msgstr ""
+
+msgid "Rainbow"
+msgstr ""
+
+msgid "Clear sky (fast-forward a day)"
+msgstr ""
+
+msgid "Spring Festival"
+msgstr ""
+
+msgid "Lantern Festival"
+msgstr ""
+
+msgid "Dragon Boat Festival"
+msgstr ""
+
+msgid "Mid-Autumn Festival"
+msgstr ""
+
+msgid "National Day"
+msgstr ""
+
+msgid "New Year's Eve"
+msgstr ""
+
+msgid "Halloween"
+msgstr ""
+
+msgid "Christmas"
+msgstr ""
+
+msgid "Easter"
+msgstr ""
+
+msgid "Select backdrop"
+msgstr ""
+
+msgid "Images (*.png *.jpg *.jpeg *.webp *.bmp *.svg)"
+msgstr ""
+
+msgid "All files (*)"
+msgstr ""
+
+msgid "Weather Wallpaper: page error: %1 (%2:%3)"
+msgstr ""
+
+msgid "Weather Wallpaper: rendering process exited (status %1, code %2); reloading in 3 seconds"
+msgstr ""
+
+msgid "Use KDE's day/night service (KNightTime)"
+msgstr ""
+
+msgid "Day/night follows KDE's KNightTime service. The hidden city and coordinates are still used when filled; otherwise the location is detected by IP."
+msgstr ""
+
+msgid "Weather service:"
+msgstr ""
+
+msgid "Open-Meteo (global)"
+msgstr ""
+
+msgid "China Meteorological Administration (CMA)"
+msgstr ""
+
+msgid "Changes take effect after you click Apply. If both city and coordinates are empty, the location is detected by IP; weather data comes from the China Meteorological Administration."
+msgstr ""
