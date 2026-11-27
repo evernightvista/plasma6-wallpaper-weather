@@ -35,7 +35,7 @@ offers a minimal mode that only plays a short weather animation when the
 weather changes.
 
 %prep
-%autosetup -n %{srcname}-main
+%autosetup -n %{name}-main
 
 %build
 # 插件是纯 QML/JavaScript，不需要编译；只把 po 编译成运行时用的 mo。
