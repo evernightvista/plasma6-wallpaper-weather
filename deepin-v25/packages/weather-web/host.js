@@ -567,21 +567,61 @@
     const L = (hourly && hourly.data && hourly.data.location) || {};
     const tz = isFinite(Number(L.timezone)) ? Number(L.timezone) : 8;
     const lat = Number(L.latitude) || st.lat || loc.lat, lon = Number(L.longitude) || st.lon || loc.lon;
-    const n0 = v => { const x = Number(v); return isFinite(x) ? x : 0; };
+    // 国家气象中心用 9999 表示「暂无数据」：温度、天气现象码、湿度、风速、AQI 都会出现，直接显示就是「9999°」
+    const nil = v => v == null || String(v).trim() === '' || String(v).trim() === '9999';
+    const n0 = v => { const x = Number(v); return isFinite(x) && !nil(v) ? x : 0; };
+    const tVal = v => { const x = Number(v); return isFinite(x) && !nil(v) && x > -90 && x < 60 ? x : null; };
+    const cVal = v => { const x = Number(v); return isFinite(x) && !nil(v) && x >= 0 && x < 100 ? x : null; };
+    const pctVal = v => { const x = Number(v); return isFinite(x) && !nil(v) && x >= 0 && x <= 100 ? x : null; };
     const iso = s => String(s || '').replace(' ', 'T').slice(0, 16) + ':00';
     const todayStr = new Date(Date.now() + tz * 3600e3).toISOString().slice(0, 10);
     const realSun = real.sunriseSunset || {};
+    const sunOk = v => v && !String(v).includes('9999');
+    const hlist = (hourly && hourly.data && hourly.data.hourly) || [];
+
+    // 先扫一遍逐小时，按日期汇总真实最低/最高温和天气码：日间预报缺数据（9999）时用它补
+    const dstat = new Map();
+    for (const h of hlist) {
+      const temp = tVal(h.temperature);
+      if (temp == null) continue;
+      const d = String(h.time || '').replace(/\//g, '-').slice(0, 10);
+      if (!d) continue;
+      const s = dstat.get(d) || { min: temp, max: temp, code: null };
+      s.min = Math.min(s.min, temp);
+      s.max = Math.max(s.max, temp);
+      if (s.code == null && cVal(h.code) != null) s.code = cmaWmo(cVal(h.code));
+      dstat.set(d, s);
+    }
 
     const daily = { time: [], weather_code: [], temperature_2m_max: [], temperature_2m_min: [], sunrise: [], sunset: [] };
+    // 逐小时预报从当天傍晚才开始，今天的统计可能偏低：把实况温度也算进今天的最低/最高
+    const realT = tVal(rw.temperature);
+    if (realT != null && dstat.has(todayStr)) {
+      const s = dstat.get(todayStr);
+      s.min = Math.min(s.min, realT);
+      s.max = Math.max(s.max, realT);
+    }
     for (const x of detail) {
       const date = String(x.date || '').replace(/\//g, '-');
       if (!date) continue;
       const dw = (x.day && x.day.weather) || {}, nw = (x.night && x.night.weather) || {};
+      const s = dstat.get(date);
+      let hi = tVal(dw.temperature), lo = tVal(nw.temperature);
+      if (hi == null) hi = s ? Math.round(s.max) : null;   // 日间缺数据：用逐小时实测的最高值
+      if (lo == null) lo = s ? Math.round(s.min) : null;   // 夜间缺数据：用逐小时实测的最低值
+      if (hi == null && lo == null) continue;              // 一整天都没数据：不显示这一天，别让 9999 混进来
+      if (hi == null) hi = lo;
+      if (lo == null) lo = hi;
+      if (hi < lo) { const t = hi; hi = lo; lo = t; }
       daily.time.push(date);
-      daily.weather_code.push(cmaWmo(Number(dw.img)));
-      daily.temperature_2m_max.push(n0(dw.temperature));
-      daily.temperature_2m_min.push(n0(nw.temperature));
-      if (date === todayStr && realSun.sunrise && realSun.sunset) {
+      daily.weather_code.push(
+        cVal(dw.img) != null ? cmaWmo(cVal(dw.img))
+          : cVal(nw.img) != null ? cmaWmo(cVal(nw.img))
+            : s && s.code != null ? s.code
+              : cmaWmo(cVal(rw.img)));
+      daily.temperature_2m_max.push(hi);
+      daily.temperature_2m_min.push(lo);
+      if (date === todayStr && sunOk(realSun.sunrise) && sunOk(realSun.sunset)) {
         daily.sunrise.push(iso(realSun.sunrise));   // 当天用气象局给的日出日落，其余按经纬度算
         daily.sunset.push(iso(realSun.sunset));
       } else {
@@ -592,59 +632,73 @@
     }
     if (!daily.time.length) throw new Error('国家气象中心没有预报数据');
 
-    const hs = { time: [], temperature_2m: [], weather_code: [], is_day: [] }, clouds = [];
-    const hlist = (hourly && hourly.data && hourly.data.hourly) || [];
+    const hs = { time: [], temperature_2m: [], weather_code: [], is_day: [] };
+    const clouds = [], hums = [], wspd = [], wdeg = [];
     for (const h of hlist) {
       const t = String(h.time || '').replace(/\//g, '-').replace(' ', 'T').slice(0, 16);
       if (!t) continue;
+      const temp = tVal(h.temperature);
+      if (temp == null) continue;   // 9999 的那几个小时直接跳过，逐小时条里不显示 9999°
       hs.time.push(t);
-      hs.temperature_2m.push(n0(h.temperature));
-      hs.weather_code.push(cmaWmo(Number(h.code)));
+      hs.temperature_2m.push(temp);
+      hs.weather_code.push(cVal(h.code) != null ? cmaWmo(cVal(h.code)) : (hs.weather_code.length ? hs.weather_code[hs.weather_code.length - 1] : 3));
       hs.is_day.push(sunAlt(Date.parse(t + ':00Z') - tz * 3600e3, lat, lon) > 0 ? 1 : 0);
-      clouds.push(n0(h.totalCloudCover));
+      clouds.push(pctVal(h.totalCloudCover));
+      hums.push(pctVal(h.humidity));
+      wspd.push(isFinite(Number(h.windSpeed)) && !nil(h.windSpeed) && Number(h.windSpeed) >= 0 && Number(h.windSpeed) < 120 ? Number(h.windSpeed) : null);
+      wdeg.push(isFinite(Number(h.windDirectionDegree)) && !nil(h.windDirectionDegree) ? Number(h.windDirectionDegree) : null);
     }
-    const localIso = new Date(Date.now() + tz * 3600e3).toISOString();
-    const isDay = sunAlt(Date.now(), lat, lon) > 0;
-    let code = cmaWmo(Number(rw.img)), cloud = 60;
+    // 离现在最近的逐小时下标：实况字段缺数据时用它兜底
+    let bi = -1;
     if (hs.time.length) {
       const nowMs = Date.now();
-      let bi = 0, bd = Infinity;
+      let bd = Infinity;
       hs.time.forEach((t, i) => {
         const d = Math.abs(Date.parse(t + ':00Z') - tz * 3600e3 - nowMs);
         if (d < bd) { bd = d; bi = i; }
       });
+    }
+    const pick = (arr, dflt) => bi >= 0 && arr[bi] != null ? arr[bi] : dflt;
+
+    const localIso = new Date(Date.now() + tz * 3600e3).toISOString();
+    const isDay = sunAlt(Date.now(), lat, lon) > 0;
+    const curTemp = tVal(rw.temperature) ?? (bi >= 0 ? hs.temperature_2m[bi] : 0);
+    let code = cVal(rw.img) != null ? cmaWmo(cVal(rw.img)) : (bi >= 0 ? hs.weather_code[bi] : 3);
+    let cloud = pick(clouds, 60);
+    if (hs.time.length) {
       code = hs.weather_code[bi];
-      cloud = clouds[bi] || cloud;
+      cloud = pick(clouds, cloud);
     } else {
       const today = detail.find(x => String(x.date || '').replace(/\//g, '-') === todayStr);
       if (today) {
         const w = (isDay ? today.day : today.night) || {};
-        code = cmaWmo(Number(w.weather && w.weather.img));
+        code = cVal(w.weather && w.weather.img) != null ? cmaWmo(cVal(w.weather.img)) : code;
       }
     }
     hs.time.unshift(localIso.slice(0, 16));
-    hs.temperature_2m.unshift(n0(rw.temperature));
+    hs.temperature_2m.unshift(curTemp);
     hs.weather_code.unshift(code);
     hs.is_day.unshift(isDay ? 1 : 0);
     const fc = {
       latitude: lat, longitude: lon, timezone: 'UTC' + (tz >= 0 ? '+' : '') + tz, utc_offset_seconds: tz * 3600,
       current: {
         time: localIso.slice(0, 16),
-        temperature_2m: n0(rw.temperature),
-        relative_humidity_2m: n0(rw.humidity),
-        apparent_temperature: n0(rw.feelst),
+        temperature_2m: curTemp,
+        relative_humidity_2m: pctVal(rw.humidity) ?? pick(hums, 0),
+        apparent_temperature: tVal(rw.feelst) ?? curTemp,
         is_day: isDay ? 1 : 0,
         precipitation: n0(rw.rain),
         weather_code: code,
         cloud_cover: cloud,
-        wind_speed_10m: n0(wind.speed) * 3.6,
-        wind_direction_10m: n0(wind.degree),
+        wind_speed_10m: (isFinite(Number(wind.speed)) && !nil(wind.speed) ? Number(wind.speed) : pick(wspd, 0)) * 3.6,
+        wind_direction_10m: isFinite(Number(wind.degree)) && !nil(wind.degree) ? Number(wind.degree) : pick(wdeg, 0),
       },
       hourly: hs,
       daily,
     };
     // NMC 直接给 AQI（中国标准），塞进 aq.current.us_aqi：chinaAqi 没有浓度字段时会原样用这个值
-    const aq = D.air && isFinite(Number(D.air.aqi)) ? { current: { us_aqi: Number(D.air.aqi) } } : null;
+    const aqiV = D.air && !nil(D.air.aqi) ? Number(D.air.aqi) : NaN;
+    const aq = isFinite(aqiV) && aqiV > 0 ? { current: { us_aqi: aqiV } } : null;
     log('国家气象中心：' + (L.name || st.name) + '（站点 ' + st.id + '）');
     return { t: 'weather', key: KEY, loc: { name: loc.name || L.name || st.name, lat, lon, src: loc.src }, fc, aq, ts: Date.now() };
   }
